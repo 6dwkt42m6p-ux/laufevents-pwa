@@ -15,6 +15,9 @@ const WIEN = 'https://www.vienna-marathon.com/'
 const HH = 'https://haspa-marathon-hamburg.de'
 const KOELN_START = 'https://generali-koeln-marathon.de/save-the-date-anmeldestart-fuer-den-generali-koeln-marathon-am-25-november/'
 
+// Veranstalterin für 2027/2028 neu ausgelost, Termin noch offen (Stadt München).
+const MUC = 'https://stadt.muenchen.de/news/marathon_auslosung.html'
+
 const CHECK = {
   account: 'Benutzerkonto auf der offiziellen Seite anlegen',
   pay: 'Zahlungsmittel bereithalten',
@@ -57,8 +60,8 @@ export const races: Race[] = [
     alternatives: [resale(`${KOELN}/halbmarathon/`, 'Startplatzbörse der Veranstalter bis 31.08.2027')],
   }),
   race('frankfurt-marathon', 'Frankfurt Marathon', 'Frankfurt', 'DE', 'Europe/Berlin', 'M', 'https://www.frankfurt-marathon.com/en/yourrun/marathon/registration/'),
-  race('muenchen-marathon', 'München Marathon', 'München', 'DE', 'Europe/Berlin', 'M', 'https://www.muenchenmarathon.de/wettbewerbe/marathon/'),
-  race('muenchen-halbmarathon', 'München Halbmarathon', 'München', 'DE', 'Europe/Berlin', 'HM', 'https://www.muenchenmarathon.de/wettbewerbe/halbmarathon/'),
+  race('muenchen-marathon', 'München Marathon', 'München', 'DE', 'Europe/Berlin', 'M', MUC),
+  race('muenchen-halbmarathon', 'München Halbmarathon', 'München', 'DE', 'Europe/Berlin', 'HM', MUC),
   race('wien-marathon', 'Vienna City Marathon', 'Wien', 'AT', 'Europe/Vienna', 'M', `${WIEN}?go=marathon`, {
     alternatives: [waitlist(`${WIEN}?go=marathon`, 'Kostenlose Warteliste, Nachrücken bis 07.03.2027')],
   }),
