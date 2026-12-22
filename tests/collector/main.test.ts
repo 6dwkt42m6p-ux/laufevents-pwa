@@ -49,3 +49,13 @@ test('alle Quellen ausgefallen: Fehler, nichts geschrieben', async () => {
   await expect(run({ fetchText: fail, now: NOW, readPrevious: () => null, write })).rejects.toThrow()
   expect(write).not.toHaveBeenCalled()
 })
+
+test('die Reihenfolge der Ergebnisse hängt nicht davon ab, welche Quelle zuerst antwortet', async () => {
+  const delayed = (slow: string) => async (url: string) => {
+    if (url === slow) await new Promise((resolve) => setTimeout(resolve, 20))
+    return onlyLists(url)
+  }
+  const a = await collect(delayed(LAUFMIX_URL))
+  const b = await collect(delayed(RUNDIDA_URL))
+  for (const name of ['events.json', 'suggestions.json']) expect(a.written.get(name)).toBe(b.written.get(name))
+})

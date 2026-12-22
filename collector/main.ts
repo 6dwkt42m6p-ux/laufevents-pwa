@@ -17,7 +17,8 @@ export async function run(deps: {
   fetchText: typeof getText; now: Date; readPrevious(): EventsFile | null; write(name: string, body: string): void
 }): Promise<void> {
   const checkedAt = deps.now.toISOString()
-  const found: Found[] = []
+  // Je Liste getrennt, damit die Reihenfolge nicht davon abhängt, welche Seite zuerst antwortet.
+  const lists: Record<'laufmix' | 'rundida', Found[]> = { laufmix: [], rundida: [] }
   const fromRules: Edition[] = []
 
   const applyRules = (rules: OfficialRule[], html: string) => {
@@ -38,8 +39,8 @@ export async function run(deps: {
   const pages = new Map<string, OfficialRule[]>()
   for (const rule of officialRules) pages.set(rule.url, [...(pages.get(rule.url) ?? []), rule])
   const sources: Source[] = [
-    { id: 'laufmix', url: LAUFMIX_URL, read: (html) => void found.push(...parseLaufmix(html, races, checkedAt)) },
-    { id: 'rundida', url: RUNDIDA_URL, read: (html) => void found.push(...parseRundida(html, races, checkedAt)) },
+    { id: 'laufmix', url: LAUFMIX_URL, read: (html) => void (lists.laufmix = parseLaufmix(html, races, checkedAt)) },
+    { id: 'rundida', url: RUNDIDA_URL, read: (html) => void (lists.rundida = parseRundida(html, races, checkedAt)) },
     ...[...pages].map(([url, rules]) => ({ id: `official-${rules[0].raceId}`, url, read: (html: string) => applyRules(rules, html) })),
   ]
 
@@ -54,7 +55,7 @@ export async function run(deps: {
   if (status.every((s) => !s.ok)) throw new Error('Alle Quellen ausgefallen, nichts geschrieben')
 
   const { file, suggestions } = buildFile({
-    races, catalog: [...editions, ...fromRules], previous: deps.readPrevious(), found, sources: status, now: deps.now,
+    races, catalog: [...editions, ...fromRules], previous: deps.readPrevious(), found: [...lists.laufmix, ...lists.rundida], sources: status, now: deps.now,
   })
   deps.write('events.json', `${JSON.stringify(file, null, 1)}\n`)
   deps.write('laufevents.ics', toIcs(file))

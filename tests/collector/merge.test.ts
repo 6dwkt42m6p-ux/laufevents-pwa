@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest'
 import { buildFile, mergeFact, plausible } from '../../collector/merge'
 import type { Found } from '../../collector/sources/match'
-import type { Edition, EventsFile, Fact, Level, Race } from '../../shared/types'
+import type { Edition, EventsFile, Fact, Level, Race, SourceStatus } from '../../shared/types'
 
 const NOW = new Date('2026-12-22T04:17:00Z')
 const fact = <T>(value: T, level: Level = 'official', source = 'a', checkedAt = '2026-12-22'): Fact<T> =>
@@ -18,9 +18,9 @@ const found = (patch: Found['patch'], over: Partial<Found> = {}): Found => ({
 })
 const file = (editions: Edition[]): EventsFile =>
   ({ version: 1, generatedAt: '2026-12-21T04:17:00Z', races: [race], editions, sources: [] })
-const build = (input: { catalog?: Edition[]; previous?: Edition[]; found?: Found[] }) => buildFile({
+const build = (input: { catalog?: Edition[]; previous?: Edition[]; found?: Found[]; sources?: SourceStatus[] }) => buildFile({
   races: [race], catalog: input.catalog ?? [], previous: input.previous ? file(input.previous) : null,
-  found: input.found ?? [], sources: [], now: NOW,
+  found: input.found ?? [], sources: input.sources ?? [], now: NOW,
 })
 const get = (result: ReturnType<typeof build>, year = 2027) => result.file.editions.find((e) => e.year === year)!
 
@@ -129,4 +129,84 @@ describe('buildFile', () => {
     expect(result.file.editions).toEqual([])
     expect(result.file).toMatchObject({ version: 1, generatedAt: NOW.toISOString(), races: [race] })
   })
+})
+
+describe('soldOut ist flüchtig', () => {
+  const LIST = 'https://liste.example'
+  const status = (ok: boolean): SourceStatus[] => [{ id: 'liste', url: LIST, ok, checkedAt: NOW.toISOString() }]
+  const sold = third(true, LIST)
+
+  test('ein true aus irgendeiner aktuellen Quelle gewinnt gegen false, ohne conflict', () => {
+    const e = get(build({ catalog: [edition({ soldOut: fact(false) })], found: [found({ soldOut: sold })] }))
+    expect(e.soldOut).toEqual(sold)
+  })
+  test('nur die Drittquelle meldet es: level bleibt third-party', () => {
+    expect(get(build({ found: [found({ soldOut: sold })] })).soldOut?.level).toBe('third-party')
+  })
+  test('meldet die Drittquelle es nicht mehr, verschwindet der Wert', () => {
+    const previous = [edition({ opens: third('2027-02-01'), soldOut: sold })]
+    expect(get(build({ previous, found: [found({})], sources: status(true) })).soldOut).toBeUndefined()
+  })
+  test('ist die Drittquelle ausgefallen, bleibt der letzte Stand', () => {
+    const previous = [edition({ opens: third('2027-02-01'), soldOut: sold })]
+    expect(get(build({ previous, sources: status(false) })).soldOut).toEqual(sold)
+  })
+  test('ein offizielles true im Katalog bleibt', () => {
+    const e = get(build({ catalog: [edition({ soldOut: fact(true) })], found: [found({})], sources: status(true) }))
+    expect(e.soldOut).toEqual(fact(true))
+  })
+})
+
+describe('Toleranzen', () => {
+  const day = (catalog: Partial<Edition>, patch: Found['patch'], raceDay = '2027-09-26') =>
+    get(build({ catalog: [edition(catalog)], found: [found(patch, { raceDay })] }))
+
+  test('Auslosung: bis 2 Tage Abstand kein conflict, der höherrangige Wert bleibt', () => {
+    for (const other of ['2027-01-10', '2027-01-14']) {
+      expect(day({ draw: fact('2027-01-12') }, { draw: third(other) }).draw).toEqual(fact('2027-01-12'))
+    }
+    expect(day({ draw: fact('2027-01-12') }, { draw: third('2027-01-15') }).draw?.conflict).toBe(true)
+    expect(mergeFact(undefined, [third('2027-01-12'), third('2027-01-14', 'c')], 'draw')?.conflict).toBeUndefined()
+    expect(mergeFact(undefined, [third('2027-01-12'), third('2027-01-14', 'c')], 'closes')?.conflict).toBe(true)
+  })
+  test('Lauftag: genau ein Tag daneben ist kein conflict', () => {
+    expect(day({ raceDay: fact('2027-04-24') }, {}, '2027-04-25').raceDay).toEqual(fact('2027-04-24'))
+    expect(day({ raceDay: fact('2027-04-24') }, {}, '2027-04-26').raceDay?.conflict).toBe(true)
+  })
+})
+
+describe('Gebührengrenze je Währung', () => {
+  const violations = (amount: number, currency: string) =>
+    plausible(edition({ fees: fact([{ amount, currency }]) }), race).map((p) => p.split(':')[0])
+
+  test.each([
+    ['EUR USD GBP AUD', 10, 1000], ['DKK SEK NOK CZK ZAR', 100, 10_000], ['JPY', 1000, 100_000],
+  ])('%s: %i bis %i', (currencies, min, max) => {
+    for (const c of currencies.split(' ')) {
+      expect([violations(min, c), violations(max, c)], c).toEqual([[], []])
+      expect([violations(min - 1, c), violations(max + 1, c)], c).toEqual([['fees'], ['fees']])
+    }
+  })
+  test('unbekannte Währung wird verworfen und vorgemerkt', () => {
+    const e = get(build({ catalog: [edition({ opens: fact('2027-02-01'), fees: fact([{ amount: 100, currency: 'CHF' }]) })] }))
+    expect(e.fees).toBeUndefined()
+    expect(e.needsReview).toEqual(['fees'])
+  })
+})
+
+test('ausverkaufte Ausgabe mit bekanntem opens: Folgeausgabe wird geschätzt, ohne soldOut', () => {
+  const sold = edition({ raceDay: fact('2027-09-26'), opens: third('2026-11-25'), soldOut: fact(true) })
+  const next = get(build({ catalog: [sold] }), 2028)
+  expect(next.opens).toMatchObject({ value: '2027-11-24', level: 'estimated' })
+  expect(next.soldOut).toBeUndefined()
+})
+
+test('needsReview ist eine sortierte Liste reiner Feldnamen, so wie die App sie liest', () => {
+  const allowed = ['opens', 'closes', 'draw', 'paymentDue', 'raceDay', 'mode', 'fees', 'soldOut']
+  const e = get(build({ catalog: [
+    edition({ raceDay: fact('2026-09-26'), opens: fact('2027-03-01'), closes: fact('2027-02-01'), fees: fact([{ amount: 1, currency: 'EUR' }]) }),
+    edition({ needsReview: ['mode', 'closes'] }),
+  ] }))
+  expect(e.needsReview).toEqual(['closes', 'fees', 'mode', 'raceDay'])
+  for (const field of e.needsReview!) expect(allowed).toContain(field)
 })

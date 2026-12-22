@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
 import { editions, races } from '../../collector/catalog'
+import { buildFile } from '../../collector/merge'
 import type { Fact } from '../../shared/types'
 
 const facts = editions.flatMap((e) =>
@@ -45,4 +46,15 @@ test('jeder Fakt ist offiziell, mit https-Quelle und Prüfdatum', () => {
 test('Zeitangaben: reines Datum oder Zeitpunkt mit Offset, nie Z', () => {
   const whens = facts.filter((f) => ['raceDay', 'opens', 'closes', 'draw', 'paymentDue'].includes(f.field)).map((f) => f.fact.value as string)
   for (const when of whens) expect(when).toMatch(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})?$/)
+})
+
+test('soldOut ist flüchtig: im Katalog steht kein false', () => {
+  for (const e of editions) expect(e.soldOut?.value, e.id).not.toBe(false)
+})
+
+test('ausverkaufte Läufe mit bekanntem Anmeldestart bekommen eine geschätzte Folgeausgabe', () => {
+  const { file } = buildFile({ races, catalog: editions, previous: null, found: [], sources: [], now: new Date('2026-12-22T04:17:00Z') })
+  for (const id of ['hamburg-marathon-2028', 'koeln-halbmarathon-2028', 'wien-marathon-2028']) {
+    expect(file.editions.find((e) => e.id === id)?.opens?.level, id).toBe('estimated')
+  }
 })

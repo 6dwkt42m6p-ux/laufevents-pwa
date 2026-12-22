@@ -9,8 +9,15 @@ const FIELDS = ['raceDay', 'mode', 'opens', 'closes', 'draw', 'paymentDue', 'fee
 type Field = (typeof FIELDS)[number]
 type Bag = Partial<Record<Field, Fact<unknown>>>
 
+/** Ziehung gegen Ergebnis-Mail bzw. Läufe an zwei Tagen: so viele Tage Abstand sind kein Widerspruch. */
+const TOLERANCE: Partial<Record<Field, number>> = { draw: 2, raceDay: 1 }
+
 /** Reines Datum und Zeitpunkt am selben Tag widersprechen sich nicht; ein Einzelpreis darf Teil der Stufen sein. */
-function agrees(a: unknown, b: unknown): boolean {
+function agrees(a: unknown, b: unknown, field?: Field): boolean {
+  const days = field && TOLERANCE[field]
+  if (days && typeof a === 'string' && typeof b === 'string') {
+    return Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) <= days * 86_400_000
+  }
   if (Array.isArray(a) && Array.isArray(b)) {
     const [x, y] = [a, b].map((list) => (list as FeeTier[]).map((t) => `${t.amount} ${t.currency}`))
     return x.every((v) => y.includes(v)) || y.every((v) => x.includes(v))
@@ -30,20 +37,41 @@ function flagged<T>(fact: Fact<T>, conflict: boolean): Fact<T> {
   return conflict ? { ...out, conflict: true } : out
 }
 
-export function mergeFact<T>(prev: Fact<T> | undefined, next: Fact<T>[]): Fact<T> | undefined {
+export function mergeFact<T>(prev: Fact<T> | undefined, next: Fact<T>[], field?: Field): Fact<T> | undefined {
   if (!next.length) return prev
   const top = Math.max(...next.map((f) => RANK[f.level]))
-  const differs = (chosen: Fact<T>) => (f: Fact<T>) => f.level !== 'estimated' && !agrees(chosen.value, f.value)
+  const differs = (chosen: Fact<T>) => (f: Fact<T>) => f.level !== 'estimated' && !agrees(chosen.value, f.value, field)
   // Eine ausgefallene bessere Quelle: der letzte gute Wert bleibt.
   if (prev && RANK[prev.level] > top) return flagged(prev, next.some(differs(prev)))
 
   const candidates = next.filter((f) => RANK[f.level] === top)
     .sort((a, b) => precision(b.value) - precision(a.value) || newest(a, b))
-  const united = candidates.every((f) => agrees(candidates[0].value, f.value))
+  const united = candidates.every((f) => agrees(candidates[0].value, f.value, field))
   let chosen = candidates[0]
   if (!united && top === RANK.official) chosen = [...candidates].sort(newest)[0]
   else if (!united && prev && RANK[prev.level] === top) chosen = prev
   return flagged(chosen, !united || next.some(differs(chosen)))
+}
+
+/**
+ * „Ausverkauft“ ist flüchtig: jedes aktuelle true gewinnt, ein früheres gilt nur weiter,
+ * solange seine Quelle ausgefallen ist (dann hat sie nichts Neues gemeldet).
+ */
+function mergeSoldOut(prev: Fact<boolean> | undefined, next: Fact<boolean>[], failed: Set<string>) {
+  const sold = next.filter((f) => f.value).sort((a, b) => RANK[b.level] - RANK[a.level])[0]
+  if (sold) return flagged(sold, false)
+  return prev?.value && failed.has(prev.source) ? prev : undefined
+}
+
+/** Plausible Startgebühr je Währung (von, bis); andere Währungen werden verworfen. */
+const FEE_LIMITS: Record<string, [number, number]> = {
+  ...Object.fromEntries(['EUR', 'USD', 'GBP', 'AUD'].map((c) => [c, [10, 1000]])),
+  ...Object.fromEntries(['DKK', 'SEK', 'NOK', 'CZK', 'ZAR'].map((c) => [c, [100, 10_000]])),
+  JPY: [1000, 100_000],
+}
+const plausibleFee = ({ amount, currency }: FeeTier) => {
+  const limits = FEE_LIMITS[currency]
+  return limits !== undefined && amount >= limits[0] && amount <= limits[1]
 }
 
 const later = (a: When, b: When) =>
@@ -60,7 +88,7 @@ export function plausible(e: Edition, race: Race): string[] {
   else if (closes && raceDay && later(closes, raceDay)) out.push('closes: nach dem Lauftag')
   const before = closes ?? opens
   if (draw && before && later(before, draw)) out.push('draw: vor dem Fensterende')
-  if (e.fees?.value.some((t) => !(t.amount >= 10 && t.amount <= 1000))) out.push('fees: außerhalb 10–1000')
+  if (e.fees?.value.some((t) => !plausibleFee(t))) out.push('fees: Betrag oder Währung unplausibel')
   return out
 }
 
@@ -116,6 +144,7 @@ export function buildFile(input: {
     else if (byRace.has(f.raceId)) part(f.raceId, Number(f.raceDay.slice(0, 4))).found.push(f)
   }
 
+  const failed = new Set(input.sources.filter((s) => !s.ok).map((s) => s.url))
   const editions = new Map<string, Edition>()
   for (const [id, { raceId, year, catalog, found, prev }] of parts) {
     const edition: Edition = { id, raceId, year }
@@ -127,7 +156,10 @@ export function buildFile(input: {
       }
       const old = (prev as Bag | undefined)?.[field]
       // Alte Schätzwerte nie fortschreiben: sie werden unten neu berechnet, sonst überlebten sie den echten Termin.
-      const merged = mergeFact(old?.level === 'estimated' ? undefined : old, next)
+      const last = old?.level === 'estimated' ? undefined : old
+      const merged = field === 'soldOut'
+        ? mergeSoldOut(last as Fact<boolean> | undefined, next as Fact<boolean>[], failed)
+        : mergeFact(last, next, field)
       if (merged) (edition as Bag)[field] = merged
     }
     const review = new Set(catalog.flatMap((e) => e.needsReview ?? []))

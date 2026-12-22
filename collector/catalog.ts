@@ -12,6 +12,8 @@ const BERLIN_HM = 'https://www.generali-berliner-halbmarathon.de/en'
 const AMS = 'https://www.tcsamsterdammarathon.nl/en'
 const KOELN = 'https://generali-koeln-marathon.de/wettbewerbe'
 const WIEN = 'https://www.vienna-marathon.com/'
+const HH = 'https://haspa-marathon-hamburg.de'
+const KOELN_START = 'https://generali-koeln-marathon.de/save-the-date-anmeldestart-fuer-den-generali-koeln-marathon-am-25-november/'
 
 const CHECK = {
   account: 'Benutzerkonto auf der offiziellen Seite anlegen',
@@ -153,7 +155,10 @@ export const editions: Edition[] = [
   edition('berlin-halbmarathon', 2027, `${BERLIN_HM}/registration/registration-information`, {
     raceDay: '2027-04-04', mode: lottery, opens: '2026-04-02', closes: '2026-05-28', draw: '2026-06-16',
   }),
-  edition('hamburg-marathon', 2027, 'https://haspa-marathon-hamburg.de/', { raceDay: '2027-04-25', soldOut: true }),
+  edition('hamburg-marathon', 2027, `${HH}/`, { raceDay: '2027-04-25', soldOut: true }, [
+    [`${HH}/staffelstartplaetze-fuer-2027-in-rekordzeit-vergriffen/`, { opens: '2026-04-29T10:00:00+02:00' }],
+    [`${HH}/nur-noch-1-000-startplaetze-fuer-den-marathon/`, { mode: firstCome }],
+  ]),
   edition('hamburg-halbmarathon', 2027, 'https://www.halb-marathon.hamburg/teilnahmeinfos/', {
     raceDay: '2027-09-19', opens: '2026-11-19', closes: '2027-09-08',
     fees: [
@@ -163,8 +168,10 @@ export const editions: Edition[] = [
   }),
   edition('koeln-marathon', 2027, `${KOELN}/marathon/`, {
     raceDay: '2027-10-03', mode: firstCome, fees: [eur(140, { note: 'Startplatz 4.001–14.600' })],
-  }),
-  edition('koeln-halbmarathon', 2027, `${KOELN}/halbmarathon/`, { raceDay: '2027-10-03', mode: firstCome, soldOut: true }),
+  }, [[KOELN_START, { opens: '2026-11-25T11:11:00+01:00' }]]),
+  edition('koeln-halbmarathon', 2027, `${KOELN}/halbmarathon/`, { raceDay: '2027-10-03', mode: firstCome, soldOut: true }, [
+    [KOELN_START, { opens: '2026-11-25T11:11:00+01:00' }],
+  ]),
   edition('frankfurt-marathon', 2027, 'https://www.frankfurt-marathon.com/en/yourrun/marathon/startfee/', {
     raceDay: '2027-10-31',
     fees: [
@@ -172,18 +179,20 @@ export const editions: Edition[] = [
       eur(146, { note: 'Platz 6.001–9.500' }), eur(156, { note: 'Platz 9.501–13.000' }), eur(166, { note: 'Platz 13.001–16.500' }),
       eur(176, { note: 'ab Platz 16.501, bis 24.10.2027' }),
     ],
-  }),
+  }, [['https://www.frankfurt-marathon.com/die-anmeldung-fuer-2027-ist-offen/', { opens: '2026-10-23' }]]),
   edition('wien-marathon', 2027, `${WIEN}?go=marathon`, {
     raceDay: '2027-04-18', mode: firstCome, closes: '2026-09-20', fees: [eur(155)],
-  }),
+  }, [[`${WIEN}?go=news&newsid=4487`, { opens: '2026-04-19' }]]),
   edition('wien-halbmarathon', 2027, `${WIEN}?go=halfmarathon`, {
     raceDay: '2027-04-18', mode: firstCome, closes: '2026-09-02', fees: [eur(130)],
   }),
-  edition('amsterdam-marathon', 2027, `${AMS}/register`, { fees: [eur(150)], soldOut: false }, [
+  edition('amsterdam-marathon', 2027, `${AMS}/register`, { fees: [eur(150)] }, [
     [`${AMS}/registration-starts-on-saturday-december-19`, { opens: '2026-12-19T10:00:00+01:00' }],
+    [`${AMS}/race-week/program`, { raceDay: '2027-10-31' }],
   ]),
   edition('amsterdam-halbmarathon', 2027, `${AMS}/register`, { fees: [eur(45)], soldOut: true }, [
     [`${AMS}/registration-starts-on-saturday-december-19`, { opens: '2026-12-19T10:00:00+01:00' }],
+    [`${AMS}/race-week/program`, { raceDay: '2027-10-31' }],
   ]),
   edition('kopenhagen-marathon', 2027, 'https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/', {
     raceDay: '2027-05-09', mode: lottery, opens: '2026-05-13T10:00:00+02:00', closes: '2026-06-03',
