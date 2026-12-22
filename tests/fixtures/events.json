@@ -1,0 +1,242 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-22T04:17:00Z",
+ "races": [
+  {
+   "id": "offen",
+   "name": "Beispielstadt Marathon",
+   "city": "Beispielstadt",
+   "country": "DE",
+   "tz": "Europe/Berlin",
+   "distance": "M",
+   "url": "https://example.org/offen",
+   "alternatives": [
+    {
+     "kind": "charity",
+     "text": "Startplatz über Spendenlauf",
+     "url": "https://example.org/charity"
+    }
+   ],
+   "checklist": [
+    "Konto beim Veranstalter anlegen",
+    "Zahlungsmittel bereithalten"
+   ]
+  },
+  {
+   "id": "bald",
+   "name": "Musterhafen Halbmarathon",
+   "city": "Beispielstadt",
+   "country": "NL",
+   "tz": "Europe/Amsterdam",
+   "distance": "HM",
+   "url": "https://example.org/bald",
+   "alternatives": [],
+   "checklist": [
+    "Konto beim Veranstalter anlegen",
+    "Zahlungsmittel bereithalten"
+   ]
+  },
+  {
+   "id": "lang",
+   "name": "Internationaler Donauuferpanoramahalbmarathonlauf der Beispielhauptstadtregion",
+   "city": "Beispielstadt",
+   "country": "AT",
+   "tz": "Europe/Vienna",
+   "distance": "HM",
+   "url": "https://example.org/lang",
+   "alternatives": [],
+   "checklist": [
+    "Konto beim Veranstalter anlegen",
+    "Zahlungsmittel bereithalten"
+   ]
+  },
+  {
+   "id": "los",
+   "name": "Probetown Marathon",
+   "city": "Beispielstadt",
+   "country": "GB",
+   "tz": "Europe/London",
+   "distance": "M",
+   "url": "https://example.org/los",
+   "alternatives": [],
+   "checklist": [
+    "Konto beim Veranstalter anlegen",
+    "Zahlungsmittel bereithalten"
+   ]
+  },
+  {
+   "id": "unklar",
+   "name": "Testingen Marathon",
+   "city": "Beispielstadt",
+   "country": "DE",
+   "tz": "Europe/Berlin",
+   "distance": "M",
+   "url": "https://example.org/unklar",
+   "alternatives": [],
+   "checklist": [
+    "Konto beim Veranstalter anlegen",
+    "Zahlungsmittel bereithalten"
+   ]
+  }
+ ],
+ "editions": [
+  {
+   "id": "offen-2027",
+   "raceId": "offen",
+   "year": 2027,
+   "raceDay": {
+    "value": "2027-09-26",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "mode": {
+    "value": "first-come",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "opens": {
+    "value": "2026-11-01",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "closes": {
+    "value": "2027-01-15T23:59:00+01:00",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "fees": {
+    "value": [
+     {
+      "amount": 99,
+      "currency": "EUR",
+      "until": "2027-01-05"
+     },
+     {
+      "amount": 119,
+      "currency": "EUR"
+     }
+    ],
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   }
+  },
+  {
+   "id": "bald-2027",
+   "raceId": "bald",
+   "year": 2027,
+   "raceDay": {
+    "value": "2027-10-10",
+    "source": "https://example.org/quelle",
+    "level": "third-party",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "mode": {
+    "value": "first-come",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "opens": {
+    "value": "2027-01-10",
+    "source": "https://example.org/quelle",
+    "level": "third-party",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "fees": {
+    "value": [
+     {
+      "amount": 55,
+      "currency": "EUR"
+     }
+    ],
+    "source": "https://example.org/quelle",
+    "level": "third-party",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   }
+  },
+  {
+   "id": "lang-2027",
+   "raceId": "lang",
+   "year": 2027,
+   "raceDay": {
+    "value": "2027-04-18",
+    "source": "https://example.org/quelle",
+    "level": "estimated",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "opens": {
+    "value": "2027-02-01",
+    "source": "https://example.org/quelle",
+    "level": "estimated",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "needsReview": [
+    "opens"
+   ]
+  },
+  {
+   "id": "los-2027",
+   "raceId": "los",
+   "year": 2027,
+   "raceDay": {
+    "value": "2027-10-03",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "mode": {
+    "value": "lottery",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "opens": {
+    "value": "2026-11-20",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "closes": {
+    "value": "2026-12-10",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "draw": {
+    "value": "2027-01-20",
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   },
+   "fees": {
+    "value": [
+     {
+      "amount": 225,
+      "currency": "GBP"
+     }
+    ],
+    "source": "https://example.org/quelle",
+    "level": "official",
+    "checkedAt": "2026-12-21T05:00:00Z"
+   }
+  },
+  {
+   "id": "unklar-2027",
+   "raceId": "unklar",
+   "year": 2027
+  }
+ ],
+ "sources": [
+  {
+   "id": "beispiel",
+   "url": "https://example.org",
+   "ok": true,
+   "checkedAt": "2026-12-21T05:00:00Z"
+  }
+ ]
+}
