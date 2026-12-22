@@ -12,7 +12,7 @@ import {
   safeUrl, shortDay,
 } from '../lib/format'
 
-const STATUS = [[undefined, 'Offen'], ['applied', 'Beworben'], ['accepted', 'Platz'], ['rejected', 'Absage']] as const
+const STATUS = [[undefined, 'Kein Status'], ['applied', 'Beworben'], ['accepted', 'Platz'], ['rejected', 'Absage']] as const
 const ALTERNATIVE: Record<Alternative['kind'], string> = {
   charity: 'Spendenstartplatz', travel: 'Reiseveranstalter', waitlist: 'Warteliste', qualifying: 'Qualifikation', resale: 'Startplatzbörse',
 }
