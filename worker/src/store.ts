@@ -14,6 +14,8 @@ export interface Runtime {
   /** Zuletzt gesehener Datenstand und Termine je Favorit ('editionId|field' → Wert) */
   seen: { generatedAt?: string; races: Record<string, Record<string, string>> }
   lastStaleWarning?: string
+  /** Adresse, für die der Push-Dienst 404/410 gemeldet hat; sie gilt als nicht gekoppelt. */
+  goneEndpoint?: string
 }
 
 const PUSH_HOSTS = ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com']
@@ -78,6 +80,7 @@ export async function readRuntime(kv: KV): Promise<{ raw: string | null; runtime
       if (isObject(x.seen.races)) runtime.seen.races = x.seen.races as Runtime['seen']['races']
     }
     if (typeof x.lastStaleWarning === 'string') runtime.lastStaleWarning = x.lastStaleWarning
+    if (typeof x.goneEndpoint === 'string') runtime.goneEndpoint = x.goneEndpoint
   }
   return { raw, runtime }
 }

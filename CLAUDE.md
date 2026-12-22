@@ -34,6 +34,10 @@ tests/                  spiegelt shared/, collector/, worker/, src/
 - `needsReview` enthält nur Feldnamen (`opens`, `closes`, `draw`, `paymentDue`, `raceDay`, `mode`, `fees`, `soldOut`); die App liest sie so.
 - Nach jedem Sammellauf mit Codeänderung `public/data/events.json` durchsehen (conflict, needsReview, `sources[].ok`).
 
+## Bekannte Grenzen
+- Ist `events.json` beim Cron-Lauf nicht erreichbar, gibt es in diesem Lauf keine Reminder (kein Zwischenspeicher). Ein
+  Ausfall kann den 15-Minuten-Reminder verschlucken; Verspätetes wird bis 6 h nachgeholt, höchstens bis zum Termin.
+
 ## Jährliche Pflege
 Sobald die Veranstalter die nächste Ausgabe ankündigen (Regeljahr derzeit 2027):
 1. `collector/catalog.ts`: Ausgaben des neuen Jahres mit neuem `CHECKED` anlegen, URLs mit Jahreszahl prüfen.

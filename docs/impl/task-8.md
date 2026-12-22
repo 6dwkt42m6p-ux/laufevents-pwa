@@ -24,3 +24,19 @@ gegen den Vektor aus RFC 8291 Anhang A getestet.
 ## Offen
 - Nicht auf echtem iPhone und nicht gegen echte Push-Dienste geprüft (Berechtigung, Zustellung, Tipp auf Mitteilung).
 - KV-Verzögerung: direkt nach dem Einschalten kann `GET /state` kurz „nicht gekoppelt“ melden; beim nächsten Öffnen weg.
+
+## Nachbesserung zum Review (`review-task-8.md`)
+Tests: `tests/src/push-sw.test.ts`, `tests/shared/formatter.test.ts` neu, Worker-, App- und Reminder-Tests ergänzt
+(vorher rot) · Lint, 281 Tests, Build und Dry-Run grün. S5 per Mutation gegengeprüft (je ein Test rot).
+- S1–S5, K1–K3, K5–K7 behoben; K4 als bekannte Grenze in `CLAUDE.md`.
+- `runtime.goneEndpoint` ersetzt das Löschen von `user` im Cron. Die Daten dort bleiben bis „Push aus“ oder neuem Abo.
+- `seen` und die Versandschlüssel nutzen UTC-Zeitpunkte; Termine einer Ausgabe kommen als eine Meldung.
+
+### Restrisiken
+- Scheitert das Schreiben von `runtime` dauerhaft (z. B. KV-Tageslimit), geht der erste fällige Block in jedem Lauf
+  erneut raus, bis zum Ende des Reminders (höchstens 6 h). Der Aufruf endet dann sichtbar mit Fehler.
+- KV erlaubt je Schlüssel etwa ein Schreiben pro Sekunde. Zwei Sicherungen kurz nacheinander können die zweite
+  kosten; schlimmstenfalls kommt eine Terminmeldung doppelt.
+- S1: „Push aus“ zwischen erneutem Lesen und Schreiben (oder KV-Cache) legt `runtime` noch an; der nächste Lauf löscht es.
+- K6: `keepalive` hält eine laufende Anfrage am Leben. Vor dem `PUT` läuft weiter das `GET`; schließt iOS die App
+  dazwischen, kommt der Stand erst beim nächsten Öffnen an.

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { deviceSupport, disablePush, enablePush, pushConfig, testPush } from '../lib/push'
+import { BAD_CODE, deviceSupport, disablePush, enablePush, EXPIRED, isPairingCode, pushConfig, testPush } from '../lib/push'
 import { loadPairing, loadPushState, savePairing } from '../lib/storage'
 
 /** Kopplungscode, Push an/aus und Test-Push. */
@@ -8,6 +8,8 @@ export default function PushSection({ syncError, onSynced }: { syncError: string
   const [codeMessage, setCodeMessage] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  // Sagt der Dienst „erloschen“, muss der Knopf zum Erneuern sofort da sein.
+  const [expired, setExpired] = useState(false)
 
   if (!pushConfig()) {
     return (
@@ -27,6 +29,10 @@ export default function PushSection({ syncError, onSynced }: { syncError: string
     e.preventDefault()
     const value = code.replace(/\s/g, '')
     if (!value) return
+    if (!isPairingCode(value)) {
+      setCodeMessage(BAD_CODE)
+      return
+    }
     const ok = savePairing(value)
     setCode('')
     setCodeMessage(ok ? 'Code gespeichert' : 'Speichern auf diesem Gerät nicht möglich.')
@@ -39,6 +45,8 @@ export default function PushSection({ syncError, onSynced }: { syncError: string
     pending.then((error) => {
       setBusy(false)
       setMessage(error || done)
+      if (error === EXPIRED) setExpired(true)
+      else if (!error) setExpired(false)
       if (!error && synced) onSynced()
     }, () => {
       setBusy(false)
@@ -75,7 +83,7 @@ export default function PushSection({ syncError, onSynced }: { syncError: string
               {state === 'removing' && ' Die Daten beim Dienst werden beim nächsten Öffnen gelöscht.'}
             </p>
             <div className="row">
-              {(state !== 'on' || syncError !== '') && (
+              {(state !== 'on' || syncError !== '' || expired) && (
                 <button type="button" disabled={busy} onClick={() => run(enablePush, 'Eingeschaltet')}>
                   {state === 'on' ? 'Push erneut einschalten' : 'Push einschalten'}
                 </button>

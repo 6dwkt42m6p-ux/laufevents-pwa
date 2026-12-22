@@ -61,6 +61,25 @@ describe('Einstellungen: Push', () => {
     expect(env.calls).toContain('DELETE /state')
     expect(button('Push einschalten')).toBeDefined()
   })
+  it('bietet nach erloschenem Test-Push sofort das erneute Einschalten an', async () => {
+    const env = stubPush()
+    await open()
+    await enterCode('geheim-code')
+    await click('Push einschalten')
+    env.state.status = 410
+    await click('Test-Push senden')
+    expect(button('Push erneut einschalten')).toBeDefined()
+    env.state.status = 204
+    await click('Push erneut einschalten')
+    expect(button('Push erneut einschalten')).toBeUndefined()
+  })
+  it('speichert keinen Code mit unsichtbarem Zeichen', async () => {
+    stubPush()
+    await open()
+    await enterCode('geheim\u200Bcode')
+    expect(localStorage.getItem('laufevents.pairing')).toBeNull()
+    expect(host.textContent).toContain('ungültige Zeichen')
+  })
   it('gleicht beim Öffnen ab und zeigt Fehler auf jeder Ansicht', async () => {
     const env = stubPush()
     localStorage.setItem('laufevents.pairing', '"geheim-code"')

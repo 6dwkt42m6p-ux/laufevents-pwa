@@ -24,3 +24,6 @@ Danach in der installierten App unter Einstellungen den Kopplungscode einfügen.
 
 Alle Aufrufe mit `Authorization: Bearer <Kopplungscode>`:
 `GET|PUT|DELETE /state`, `POST /test`. KV: `user` (HTTP), `runtime` (Cron).
+
+`user` schreibt und löscht nur HTTP. Meldet der Push-Dienst dem Cron 404/410, steht die Adresse in `runtime.goneEndpoint`
+und gilt als nicht gekoppelt, bis die App ein neues Abo überträgt. Es gibt einen Platz: ein zweites Gerät überschreibt das erste.

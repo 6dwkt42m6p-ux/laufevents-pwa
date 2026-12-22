@@ -98,6 +98,55 @@ describe('syncPush', () => {
   })
 })
 
+describe('Fehlertexte und Reihenfolge', () => {
+  it('verspricht beim ersten Einschalten keine Wiederholung', async () => {
+    const env = stubPush()
+    env.state.offline = true
+    const message = await enablePush()
+    expect(message).toContain('nicht erreichbar')
+    expect(message).toContain('noch einmal tippen')
+    expect(message).not.toContain('nächsten Öffnen')
+  })
+  it('unterscheidet Fehler am Gerät von Netzfehlern', async () => {
+    const env = stubPush()
+    env.pushManager.subscribe.mockRejectedValueOnce(new DOMException('key', 'InvalidAccessError'))
+    const message = await enablePush()
+    expect(message).toContain('auf diesem Gerät')
+    expect(message).not.toContain('erreichbar')
+  })
+  it('lehnt einen Code mit unsichtbarem Zeichen ab', async () => {
+    const env = stubPush()
+    savePairing('geheim\u200Bcode')
+    expect(await enablePush()).toContain('ungültige Zeichen')
+    expect(env.calls).toEqual([])
+  })
+  it('hält Anfragen beim Schließen der App am Leben', async () => {
+    const env = stubPush()
+    await enablePush()
+    await syncPush()
+    for (const [, init] of env.server.mock.calls) expect(init?.keepalive).toBe(true)
+  })
+  it('lässt ein laufendes Übertragen vor dem Löschen fertig werden', async () => {
+    const env = stubPush()
+    await enablePush()
+    env.calls.length = 0
+    let release!: () => void
+    const held = new Promise<void>((r) => { release = r })
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'GET') await held
+      return env.server(url, init)
+    }))
+    const sync = syncPush()
+    await new Promise((r) => setTimeout(r, 0))
+    const off = disablePush()
+    await new Promise((r) => setTimeout(r, 0))
+    release()
+    await Promise.all([sync, off])
+    expect(env.calls.filter((c) => c !== 'unsubscribe')).toEqual(['GET /state', 'PUT /state', 'DELETE /state'])
+    expect(env.state.paired).toBe(false)
+  })
+})
+
 describe('disablePush und testPush', () => {
   it('löscht beim Dienst und am Gerät', async () => {
     const env = stubPush()

@@ -27,6 +27,14 @@ describe('onNotificationClick', () => {
     expect(c.windows[1].postMessage).toHaveBeenCalledWith({ type: 'navigate', hash: '#/lauf/offen' })
     expect(c.openWindow).not.toHaveBeenCalled()
   })
+  it('navigiert und versucht openWindow, wenn focus() scheitert', async () => {
+    const c = clients([`${scope}#/alle`])
+    c.windows[0].focus.mockRejectedValueOnce(new Error('kein Fokus'))
+    c.openWindow.mockRejectedValueOnce(new Error('keine Aktivierung'))
+    await onNotificationClick(c, scope, { raceId: 'offen' })
+    expect(c.windows[0].postMessage).toHaveBeenCalledWith({ type: 'navigate', hash: '#/lauf/offen' })
+    expect(c.openWindow).toHaveBeenCalledWith(`${scope}#/lauf/offen`)
+  })
   it('öffnet sonst ein Fenster', async () => {
     const c = clients(['https://example.org/anderes/'])
     await onNotificationClick(c, scope, { raceId: 'a b' })

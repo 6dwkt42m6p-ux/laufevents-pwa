@@ -1,8 +1,11 @@
 import { loadPairing, loadPushState, loadUser, savePushState } from './storage'
 
-const OFFLINE = 'Der Erinnerungsdienst ist nicht erreichbar. Beim nächsten Öffnen wird es erneut versucht.'
+const UNREACHABLE = 'Der Erinnerungsdienst ist nicht erreichbar.'
+const OFFLINE = `${UNREACHABLE} Beim nächsten Öffnen wird es erneut versucht.`
+const RETRY = `${UNREACHABLE} Bitte noch einmal tippen.`
+export const BAD_CODE = 'Der Kopplungscode enthält ungültige Zeichen. Füge ihn neu ein.'
 const DENIED = 'Mitteilungen sind nicht erlaubt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.'
-const EXPIRED = 'Die Kopplung ist erloschen. Bitte Push erneut einschalten.'
+export const EXPIRED = 'Die Kopplung ist erloschen. Bitte Push erneut einschalten.'
 const NO_CODE = 'Es fehlt der Kopplungscode.'
 
 export function pushConfig(): { url: string; key: string } | null {
@@ -19,20 +22,36 @@ export function deviceSupport(): 'ok' | 'install' | 'unsupported' {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window ? 'ok' : 'unsupported'
 }
 
+class NetworkError extends Error {}
+
+export const isPairingCode = (code: string) => /^[A-Za-z0-9_-]+$/.test(code)
+
 // Nacheinander, damit nie ein verspätetes PUT hinter einem DELETE ankommt.
 let chain: Promise<unknown> = Promise.resolve()
-function serial(task: () => Promise<string>): Promise<string> {
-  const result = chain.then(task).catch(() => OFFLINE)
+/** offline: Text bei Netzfehlern; local: Text, wenn es am Gerät scheitert. */
+function serial(
+  task: () => Promise<string>, offline = OFFLINE,
+  local = 'Die Erinnerungen ließen sich auf diesem Gerät nicht abgleichen.',
+): Promise<string> {
+  const result = chain.then(task).catch((error) => (error instanceof NetworkError ? offline : local))
   chain = result
   return result
 }
 
-function call(method: string, path: string, body?: unknown) {
+async function call(method: string, path: string, body?: unknown) {
   const headers: Record<string, string> = { Authorization: `Bearer ${loadPairing()}` }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
-  return fetch(`${pushConfig()!.url}${path}`, {
-    method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15_000),
-  })
+  const url = `${pushConfig()!.url}${path}`
+  // keepalive: die Anfrage soll das Schließen der App überstehen.
+  const init: RequestInit = {
+    method, headers: new Headers(headers), body: body === undefined ? undefined : JSON.stringify(body),
+    keepalive: true, signal: AbortSignal.timeout(15_000),
+  }
+  try {
+    return await fetch(url, init)
+  } catch {
+    throw new NetworkError()
+  }
 }
 
 function failure(status: number) {
@@ -67,6 +86,7 @@ export async function enablePush(): Promise<string> {
   const config = pushConfig()
   if (!config) return 'Push ist in dieser Version nicht eingerichtet.'
   if (!loadPairing()) return `${NO_CODE} Speichere ihn zuerst.`
+  if (!isPairingCode(loadPairing())) return BAD_CODE
   if (await Notification.requestPermission() !== 'granted') return DENIED
   return serial(async () => {
     const manager = await pushManager()
@@ -76,7 +96,7 @@ export async function enablePush(): Promise<string> {
     const error = await put(subscription)
     if (!error) savePushState('on')
     return error
-  })
+  }, RETRY, 'Push ließ sich auf diesem Gerät nicht einschalten. Bitte noch einmal tippen.')
 }
 
 async function remove() {
@@ -114,4 +134,4 @@ export function syncPush(): Promise<string> {
   })
 }
 
-export const testPush = () => serial(async () => result(await call('POST', '/test')))
+export const testPush = () => serial(async () => result(await call('POST', '/test')), RETRY)

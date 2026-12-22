@@ -1,6 +1,6 @@
 import { cron } from './cron'
 import { sendPush, type Fetch, type PushNote, type PushSubscription, type Vapid } from './push'
-import { readUser, toStored, writeUser, type KV } from './store'
+import { readRuntime, readUser, toStored, writeUser, type KV } from './store'
 
 export interface Env extends Vapid {
   STATE: KV
@@ -55,7 +55,11 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
   if (!['GET /state', 'PUT /state', 'DELETE /state', 'POST /test'].includes(action)) return empty(404)
   if (!await authorized(request, env.PAIRING_CODE)) return empty(401)
 
-  if (action === 'GET /state') return Response.json({ paired: await readUser(env.STATE) !== null })
+  if (action === 'GET /state') {
+    const stored = await readUser(env.STATE)
+    const gone = (await readRuntime(env.STATE)).runtime.goneEndpoint
+    return Response.json({ paired: stored !== null && stored.subscription.endpoint !== gone })
+  }
   if (action === 'DELETE /state') {
     await env.STATE.delete('user')
     await env.STATE.delete('runtime')
@@ -90,7 +94,8 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
 
 export async function handleRequest(request: Request, env: Env, deps: Deps): Promise<Response> {
   const own = request.headers.get('Origin') === env.ALLOWED_ORIGIN
-  const res = request.method === 'OPTIONS' ? empty(204) : await route(request, env, deps)
+  // Auch Fehler brauchen CORS-Header, sonst meldet die App „nicht erreichbar“.
+  const res = request.method === 'OPTIONS' ? empty(204) : await route(request, env, deps).catch(() => empty(500))
   res.headers.set('Vary', 'Origin')
   res.headers.set('Cache-Control', 'no-store')
   if (own) {

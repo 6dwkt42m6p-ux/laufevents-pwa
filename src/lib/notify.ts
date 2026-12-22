@@ -29,7 +29,8 @@ export async function onNotificationClick(clients: Clients, scope: string, data:
     await clients.openWindow(scope + hash)
     return
   }
-  await open.focus()
+  const focused = await open.focus().then(() => true, () => false)
   // navigate() geht nur bei kontrollierten Fenstern; die App setzt den Anker selbst.
   open.postMessage({ type: 'navigate', hash })
+  if (!focused) await clients.openWindow(scope + hash).catch(() => {})
 }

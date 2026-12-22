@@ -1,4 +1,4 @@
-import { addDays, dayIn, endOf, isDateOnly, zoned } from './time'
+import { addDays, dayIn, endOf, germanTime, instant, isDateOnly, zoned } from './time'
 import type { Edition, EventsFile, Fact, Race, UserState, When } from './types'
 
 export interface Reminder { key: string; raceId: string; editionId: string; title: string; body: string; at: string; until: string }
@@ -12,8 +12,7 @@ type Offset = '7d' | '3d' | '1d' | '0d' | '15m'
 const germanDay = (day: string) => day.split('-').reverse().join('.')
 function describeWhen(when: When): string {
   if (isDateOnly(when)) return `${germanDay(when)} (Uhrzeit unbekannt)`
-  const time = new Intl.DateTimeFormat('de-DE', { timeZone: HOME, hour: '2-digit', minute: '2-digit' }).format(new Date(when))
-  return `${germanDay(dayIn(when, HOME))}, ${time} Uhr (deutsche Zeit)`
+  return `${germanDay(dayIn(when, HOME))}, ${germanTime(when)} Uhr (deutsche Zeit)`
 }
 
 function sendAt(when: When, offset: Offset): Date {
@@ -30,7 +29,7 @@ function forEdition(e: Edition, race: Race, user: UserState): Reminder[] {
     const until = Math.min(at.getTime() + CATCH_UP_MS, event)
     if (until <= at.getTime()) return
     out.push({
-      key: `${e.id}|${field}|${offset}|${when}`, raceId: race.id, editionId: e.id,
+      key: `${e.id}|${field}|${offset}|${instant(when)}`, raceId: race.id, editionId: e.id,
       title: `${race.name}: ${title}`, body, at: at.toISOString(), until: new Date(until).toISOString(),
     })
   }

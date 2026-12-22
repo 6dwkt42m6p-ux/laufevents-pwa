@@ -44,6 +44,16 @@ describe('Zugriff', () => {
     env.PAIRING_CODE = ''
     expect((await call('GET', '/state', { code: '' })).status).toBe(401)
   })
+  it('lehnt ein fehlendes Secret auch bei „Bearer undefined“ ab', async () => {
+    env.PAIRING_CODE = undefined as unknown as string
+    expect((await call('GET', '/state', { code: 'undefined' })).status).toBe(401)
+  })
+  it('liefert auch bei einem Speicherfehler CORS-Header', async () => {
+    kv.get = async () => { throw new Error('kv') }
+    const res = await call('GET')
+    expect(res.status).toBe(500)
+    expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN)
+  })
   it('gibt CORS nur für die eigene Origin frei', async () => {
     const own = await call('OPTIONS', '/state', { code: null })
     expect(own.status).toBe(204)
@@ -70,6 +80,13 @@ describe('/state', () => {
     kv.data.set('runtime', '{}')
     expect((await call('DELETE')).status).toBe(204)
     expect(kv.data.size).toBe(0)
+  })
+  it('meldet eine erloschene Adresse als nicht gekoppelt, eine neue wieder', async () => {
+    await put()
+    kv.data.set('runtime', JSON.stringify({ goneEndpoint: subscription.endpoint }))
+    expect(await (await call('GET')).json()).toEqual({ paired: false })
+    await put({ subscription: { ...subscription, endpoint: 'https://web.push.apple.com/neu' }, user })
+    expect(await (await call('GET')).json()).toEqual({ paired: true })
   })
   it('schreibt nur bei Änderung und nie runtime', async () => {
     await put()

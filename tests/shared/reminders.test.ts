@@ -30,7 +30,7 @@ describe('reminders', () => {
   test('Felder der Reminder', () => {
     const [first] = make({ opens: fact(opensAt) })
     expect(first).toMatchObject({
-      key: `test-m-2027|opens|7d|${opensAt}`, raceId: 'test-m', editionId: 'test-m-2027',
+      key: `test-m-2027|opens|7d|${new Date(opensAt).toISOString()}`, raceId: 'test-m', editionId: 'test-m-2027',
       until: '2027-03-25T14:00:00.000Z',
     })
     expect(first.title).toContain('Testmarathon')
@@ -130,7 +130,11 @@ describe('due', () => {
     expect(keys('2027-03-25T14:00:00Z')).toEqual([])
   })
   test('schon gesendet', () => {
-    expect(keys('2027-03-25T08:00:00Z', { [`test-m-2027|opens|7d|${opensAt}`]: '2027-03-25T08:00:00Z' })).toEqual([])
+    expect(keys('2027-03-25T08:00:00Z', { [`test-m-2027|opens|7d|${new Date(opensAt).toISOString()}`]: '2027-03-25T08:00:00Z' })).toEqual([])
+  })
+  test('andere Schreibweise desselben Zeitpunkts behält den Schlüssel', () => {
+    const utc = make({ opens: fact(new Date(opensAt).toISOString()) })
+    expect(utc.map((r) => r.key)).toEqual(all.map((r) => r.key))
   })
   test('15-Minuten-Reminder nie nach der Öffnung', () => {
     expect(keys('2027-04-01T07:59:00Z')).toEqual(['15m'])

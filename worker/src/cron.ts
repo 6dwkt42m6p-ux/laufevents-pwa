@@ -1,5 +1,5 @@
 import { due, reminders } from '../../shared/reminders'
-import { dayIn, endOf, isDateOnly } from '../../shared/time'
+import { dayIn, endOf, germanTime, instant, isDateOnly } from '../../shared/time'
 import type { Edition, EventsFile, Race, UserState, When, WhenField } from '../../shared/types'
 import { parseEvents } from '../../src/lib/data'
 import type { Fetch, PushNote, PushSubscription } from './push'
@@ -36,9 +36,7 @@ export async function loadFile(url: string, fetch: Fetch): Promise<EventsFile | 
 function describe(when: When): string {
   const day = dayIn(when, 'Europe/Berlin').split('-').reverse().join('.')
   if (isDateOnly(when)) return `${day} (Uhrzeit unbekannt)`
-  const time = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' })
-    .format(new Date(when))
-  return `${day}, ${time} Uhr (deutsche Zeit)`
+  return `${day}, ${germanTime(when)} Uhr (deutsche Zeit)`
 }
 
 /**
@@ -62,30 +60,35 @@ async function changes(file: EventsFile, user: UserState, seen: Runtime['seen'],
   seen.races = next
 }
 
+/** Meldet die Änderungen einer Ausgabe gebündelt; erst eine angenommene Meldung gilt als gesehen. */
 async function editionChanges(
   e: Edition, race: Race, user: UserState, known: Record<string, string> | null,
   values: Record<string, string>, now: Date, deliver: Deliver,
 ) {
+  const changed: { key: string; field: Field; when: When; isNew: boolean }[] = []
   for (const field of Object.keys(LABEL) as Field[]) {
     const fact = e[field]
     if (!fact || fact.level === 'estimated') continue
     const key = `${e.id}|${field}`
-    const value = fact.value
     const old = known?.[key]
-    if (old === value) continue
+    if (old !== undefined && instant(old) === instant(fact.value)) continue
     const report = known !== null && RELEVANT[user.status[e.id] ?? 'none'].includes(field) &&
-      endOf(value, race.tz) > now
-    if (report) {
-      const ok = await deliver({
-        title: `${race.name}: ${old === undefined ? 'Neuer Termin' : 'Termin geändert'}`,
-        body: `${LABEL[field]}: ${describe(value)}.`,
-        tag: `${key}|change|${value}`,
-        raceId: race.id,
-      }, 24 * 3600)
-      if (!ok) continue
-    }
-    values[key] = value
+      endOf(fact.value, race.tz) > now
+    if (report) changed.push({ key, field, when: fact.value, isNew: old === undefined })
+    else values[key] = instant(fact.value)
   }
+  if (!changed.length) return
+  const one = changed.length === 1
+  const title = changed.every((c) => c.isNew)
+    ? (one ? 'Neuer Termin' : 'Neue Termine')
+    : (one ? 'Termin geändert' : 'Termine geändert')
+  const ok = await deliver({
+    title: `${race.name}: ${title}`,
+    body: changed.map((c) => `${LABEL[c.field]}: ${describe(c.when)}.`).join('\n'),
+    tag: `${e.id}|change|${changed.map((c) => `${c.field}=${instant(c.when)}`).join()}`,
+    raceId: race.id,
+  }, 24 * 3600)
+  if (ok) for (const c of changed) values[c.key] = instant(c.when)
 }
 
 export interface CronContext {
@@ -96,38 +99,85 @@ export interface CronContext {
   send: (subscription: PushSubscription, note: PushNote, ttl: number) => Promise<number>
 }
 
-/** Ein Durchlauf: fällige Reminder, Terminänderungen, Wächter. Schreibt 'runtime' nur bei Änderung. */
+/** Ohne Kopplung bleibt nichts liegen. */
+async function dropRuntime(kv: KV) {
+  if (await kv.get('runtime') !== null) await kv.delete('runtime')
+}
+
+/**
+ * Ein Durchlauf: fällige Reminder, Terminänderungen, Wächter. Schreibt 'runtime' nur bei Änderung und nach
+ * jedem Block mit Versand; 'user' wird hier nie geschrieben (eine erloschene Adresse steht in goneEndpoint).
+ */
 export async function cron({ kv, eventsUrl, fetch, now, send }: CronContext): Promise<void> {
   const stored = await readUser(kv)
-  if (!stored) return
+  if (!stored) return dropRuntime(kv)
   const { subscription, user } = stored
   const { raw, runtime } = await readRuntime(kv)
+  if (runtime.goneEndpoint === subscription.endpoint) return
   const file = await loadFile(eventsUrl, fetch)
 
-  let gone = false
+  let stopped = false
+  let delivered = 0
+  let failure: unknown
   const deliver: Deliver = async (note, ttl) => {
-    if (gone) return false
+    if (stopped) return false
     try {
       const status = await send(subscription, note, ttl)
-      gone = status === 404 || status === 410
-      return status >= 200 && status < 300
+      if (status === 404 || status === 410) {
+        runtime.goneEndpoint = subscription.endpoint
+        stopped = true
+      }
+      const ok = status >= 200 && status < 300
+      if (ok) delivered++
+      return ok
     } catch {
       return false
     }
+  }
+
+  let saved = raw ?? JSON.stringify(emptyRuntime())
+  const save = async () => {
+    const next = JSON.stringify(runtime)
+    if (next === saved) return
+    try {
+      // Inzwischen "Push aus"? Dann nichts wieder anlegen.
+      if (!await readUser(kv)) {
+        stopped = true
+        await dropRuntime(kv)
+        return
+      }
+      await kv.put('runtime', next)
+      saved = next
+    } catch (error) {
+      // Ohne gesicherten Stand käme jede weitere Meldung im nächsten Lauf erneut.
+      stopped = true
+      failure = error
+    }
+  }
+  const checkpoint = async () => {
+    if (!delivered) return
+    delivered = 0
+    await save()
   }
 
   const t = now.getTime()
   runtime.sent = Object.fromEntries(
     Object.entries(runtime.sent).filter(([, at]) => t - Date.parse(at) <= KEEP_SENT_MS))
 
+  const readable = file !== null && !Number.isNaN(Date.parse(file.generatedAt))
+  if (readable) runtime.seen.generatedAt = file.generatedAt
+  // Noch nie ein Datenstand: ab jetzt zählen, sonst bliebe der Wächter stumm.
+  else runtime.seen.generatedAt ??= now.toISOString()
+
   if (file) {
-    runtime.seen.generatedAt = file.generatedAt
     for (const r of due(reminders(file, user), runtime.sent, now)) {
       const ok = await deliver({ title: r.title, body: r.body, tag: r.key, raceId: r.raceId },
         (Date.parse(r.until) - t) / 1000)
       if (ok) runtime.sent[r.key] = now.toISOString()
     }
+    await checkpoint()
     await changes(file, user, runtime.seen, now, deliver)
+    await checkpoint()
   }
 
   // Wächter: auch ohne erreichbare Datei zählt der zuletzt gesehene Stand.
@@ -142,11 +192,7 @@ export async function cron({ kv, eventsUrl, fetch, now, send }: CronContext): Pr
     if (ok) runtime.lastStaleWarning = now.toISOString()
   }
 
-  if (gone) {
-    // Nur löschen, wenn inzwischen nicht neu gekoppelt wurde.
-    const current = await readUser(kv)
-    if (current?.subscription.endpoint === subscription.endpoint) await kv.delete('user')
-  }
-  const next = JSON.stringify(runtime)
-  if (next !== (raw ?? JSON.stringify(emptyRuntime()))) await kv.put('runtime', next)
+  await save()
+  // Nach außen sichtbar machen (Cloudflare zählt den Aufruf als Fehler).
+  if (failure) throw failure
 }
