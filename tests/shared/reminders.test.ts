@@ -61,10 +61,11 @@ describe('reminders', () => {
     const fees = fact([{ amount: 90, currency: 'EUR', until: '2027-02-24' }, { amount: 95, currency: 'EUR', until: '2027-02-24' }])
     expect(make({ fees })).toHaveLength(2)
   })
-  test('draw und paymentDue nur nach beworben', () => {
+  test('draw nur nach beworben, paymentDue auch nach Platz', () => {
     const e = { draw: fact('2027-03-10'), paymentDue: fact('2027-03-20') }
     expect(times(e)).toEqual([])
-    expect(times(e, 'accepted')).toEqual([])
+    expect(times(e, 'accepted')).toEqual(['2027-03-17T08:00:00.000Z', '2027-03-19T08:00:00.000Z'])
+    expect(times(e, 'rejected')).toEqual([])
     expect(times(e, 'applied')).toEqual([
       '2027-03-10T08:00:00.000Z', '2027-03-17T08:00:00.000Z', '2027-03-19T08:00:00.000Z',
     ])
@@ -97,8 +98,24 @@ describe('reminders', () => {
     expect(list[2]).toMatchObject({ at: '2027-05-04T05:00:00.000Z', until: '2027-05-04T11:00:00.000Z' })
   })
   test('Reminder nach dem Ereignis entfallen', () => {
-    // Auslosung 01:00 Berlin, der 9-Uhr-Reminder käme zu spät
-    expect(times({ draw: fact('2027-05-04T09:00:00+10:00') }, 'applied', 'Australia/Sydney')).toEqual([])
+    // Frist 01:00 Berlin, der 9-Uhr-Reminder des Vortags kommt, ein späterer nicht
+    expect(times({ closes: fact('2027-05-04T09:00:00+10:00') }, undefined, 'Australia/Sydney')).toEqual([
+      '2027-05-01T07:00:00.000Z', '2027-05-03T07:00:00.000Z',
+    ])
+  })
+  test('Auslosung vor 9 Uhr Berlin: Reminder am Vortag mit „morgen früh“', () => {
+    const list = make({ draw: fact('2027-05-04T09:00:00+10:00') }, 'applied', 'Australia/Sydney')
+    expect(list.map((r) => r.at)).toEqual(['2027-05-03T07:00:00.000Z'])
+    expect(list[0].title).toContain('Auslosung morgen früh')
+    // genau 9:00 Berlin: am Tag selbst wäre der Reminder schon zu spät
+    expect(times({ draw: fact('2027-03-10T09:00:00+01:00') }, 'applied')).toEqual(['2027-03-09T08:00:00.000Z'])
+  })
+  test('Auslosung ab 9 Uhr oder ohne Uhrzeit: Reminder am Tag mit „heute“', () => {
+    for (const when of ['2027-03-10T12:00:00+01:00', '2027-03-10']) {
+      const [r] = make({ draw: fact(when) }, 'applied')
+      expect(r.at).toBe('2027-03-10T08:00:00.000Z')
+      expect(r.title).toContain('Auslosung heute')
+    }
   })
 })
 

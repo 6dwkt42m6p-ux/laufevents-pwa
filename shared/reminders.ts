@@ -66,7 +66,15 @@ function forEdition(e: Edition, race: Race, user: UserState): Reminder[] {
 
   if (status === 'applied') {
     const draw = known(e.draw)
-    if (draw) add('draw', draw, '0d', 'Auslosung heute', `Auslosung: ${describeWhen(draw)}.`)
+    if (draw) {
+      const body = `Auslosung: ${describeWhen(draw)}.`
+      // Bis 9:00 schon gelost (Übersee): am Tag selbst käme die Meldung zu spät.
+      const early = !isDateOnly(draw) && Date.parse(draw) <= sendAt(draw, '0d').getTime()
+      if (early) add('draw', draw, '1d', 'Auslosung morgen früh', body)
+      else add('draw', draw, '0d', 'Auslosung heute', body)
+    }
+  }
+  if (status === 'applied' || status === 'accepted') {
     const payment = known(e.paymentDue)
     if (payment) {
       add('paymentDue', payment, '3d', 'Zahlungsfrist in 3 Tagen', `Zahlen bis ${describeWhen(payment)}.`)
