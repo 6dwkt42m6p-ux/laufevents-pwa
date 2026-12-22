@@ -42,7 +42,10 @@ describe('storage', () => {
     expect(loadHidden()).toEqual(['b'])
     expect(loadProfile()).toEqual(profile)
   })
-  it.each(['kaputt', '{}', '{"version":2}', '[]'])('lehnt %s ab und ändert nichts', (raw) => {
+  it.each([
+    'kaputt', '{}', '{"version":2}', '[]', '{"version":1,"user":{}}', '{"version":1,"user":{"favorites":[]}}',
+    '{"version":1,"user":{"favorites":"a","status":{}}}',
+  ])('lehnt %s ab und ändert nichts', (raw) => {
     saveUser({ favorites: ['a'], status: {} })
     expect(importData(raw)).toBe(false)
     expect(loadUser().favorites).toEqual(['a'])

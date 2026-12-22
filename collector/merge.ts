@@ -1,6 +1,6 @@
 /** Vorrang offiziell > Drittquelle > Schätzung, Widersprüche, Plausibilität und Aufbau der events.json. */
 import { estimateNext, phase } from '../shared/status'
-import { isDateOnly } from '../shared/time'
+import { isDateOnly, startOf } from '../shared/time'
 import type { Edition, EventsFile, Fact, FeeTier, Level, Race, SourceStatus, When } from '../shared/types'
 import type { Found } from './sources/match'
 
@@ -11,6 +11,9 @@ type Bag = Partial<Record<Field, Fact<unknown>>>
 
 /** Ziehung gegen Ergebnis-Mail bzw. Läufe an zwei Tagen: so viele Tage Abstand sind kein Widerspruch. */
 const TOLERANCE: Partial<Record<Field, number>> = { draw: 2, raceDay: 1 }
+
+/** So weit vor dem geschätzten Anmeldestart entsteht die Folgeausgabe auch bei noch laufendem Fenster. */
+const LEAD_MS = 120 * 86_400_000
 
 /** Reines Datum und Zeitpunkt am selben Tag widersprechen sich nicht; ein Einzelpreis darf Teil der Stufen sein. */
 function agrees(a: unknown, b: unknown, field?: Field): boolean {
@@ -37,7 +40,9 @@ function flagged<T>(fact: Fact<T>, conflict: boolean): Fact<T> {
   return conflict ? { ...out, conflict: true } : out
 }
 
-export function mergeFact<T>(prev: Fact<T> | undefined, next: Fact<T>[], field?: Field): Fact<T> | undefined {
+export function mergeFact<T>(
+  prev: Fact<T> | undefined, next: Fact<T>[], field?: Field, failed = new Set<string>(),
+): Fact<T> | undefined {
   if (!next.length) return prev
   const top = Math.max(...next.map((f) => RANK[f.level]))
   const differs = (chosen: Fact<T>) => (f: Fact<T>) => f.level !== 'estimated' && !agrees(chosen.value, f.value, field)
@@ -46,6 +51,13 @@ export function mergeFact<T>(prev: Fact<T> | undefined, next: Fact<T>[], field?:
 
   const candidates = next.filter((f) => RANK[f.level] === top)
     .sort((a, b) => precision(b.value) - precision(a.value) || newest(a, b))
+  if (prev && RANK[prev.level] === top) {
+    // Später geprüft als alles Neue (Regel ausgefallen oder ohne Treffer): der letzte gute Wert bleibt.
+    const newer = candidates.every((f) => newest(prev, f) < 0)
+    // Drittquellen tragen immer das Datum des Laufs, hier zählt der Ausfall der bisherigen Quelle.
+    const lost = top === RANK['third-party'] && failed.has(prev.source) && !agrees(prev.value, candidates[0].value, field)
+    if (newer || lost) return flagged(prev, next.some(differs(prev)))
+  }
   const united = candidates.every((f) => agrees(candidates[0].value, f.value, field))
   let chosen = candidates[0]
   if (!united && top === RANK.official) chosen = [...candidates].sort(newest)[0]
@@ -109,13 +121,20 @@ function reject(e: Edition, race: Race, prev: Edition | undefined, review: Set<s
 const isEstimate = (e: Edition) => FIELDS.every((f) => !e[f] || e[f].level === 'estimated')
 const known = (e: Edition) => [e.opens, e.closes].some((f) => f && f.level !== 'estimated')
 
-/** Ergänzt je Lauf die Folgeausgabe aus dem letzten geschlossenen Fenster, solange sie keinen Termin hat. */
+/**
+ * Ergänzt je Lauf die Folgeausgabe, solange sie keinen Termin hat: aus dem letzten geschlossenen Fenster, oder aus
+ * einem laufenden ohne bekanntes Ende, sobald der geschätzte Start höchstens LEAD_MS entfernt ist.
+ */
 function addEstimates(editions: Map<string, Edition>, races: Race[], now: Date) {
   for (const race of races) {
     const base = [...editions.values()].filter((e) => e.raceId === race.id && known(e)).sort((a, b) => b.year - a.year)[0]
-    if (!base || !['closed', 'sold-out', 'drawing'].includes(phase(base, race, now))) continue
+    if (!base) continue
+    const state = phase(base, race, now)
+    const over = ['closed', 'sold-out', 'drawing'].includes(state)
+    if (!over && !(state === 'open' && !base.closes)) continue
     const next = estimateNext(base, now.toISOString())
     if (!next.opens && !next.closes) continue
+    if (!over && !(next.opens && startOf(next.opens.value, race.tz).getTime() - now.getTime() <= LEAD_MS)) continue
     const target = editions.get(next.id)
     editions.set(next.id, target ? { ...next, ...target } : next)
   }
@@ -159,9 +178,11 @@ export function buildFile(input: {
       const last = old?.level === 'estimated' ? undefined : old
       const merged = field === 'soldOut'
         ? mergeSoldOut(last as Fact<boolean> | undefined, next as Fact<boolean>[], failed)
-        : mergeFact(last, next, field)
+        : mergeFact(last, next, field, failed)
       if (merged) (edition as Bag)[field] = merged
     }
+    const note = catalog.find((e) => e.raceDayNote)?.raceDayNote
+    if (note) edition.raceDayNote = note
     const review = new Set(catalog.flatMap((e) => e.needsReview ?? []))
     reject(edition, byRace.get(raceId)!, prev, review)
     if (review.size) edition.needsReview = [...review].sort()

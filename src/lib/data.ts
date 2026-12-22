@@ -37,6 +37,7 @@ function toEdition(e: Obj): Edition | null {
     const fact = e[field]
     if (isObject(fact) && isText(fact.source) && isText(fact.level) && valid(fact.value)) out[field] = fact
   }
+  if (isText(e.raceDayNote)) out.raceDayNote = e.raceDayNote
   if (Array.isArray(e.needsReview)) out.needsReview = e.needsReview.filter(isText)
   return out as unknown as Edition
 }
@@ -114,8 +115,12 @@ export function groupNow(file: EventsFile, hidden: string[], now: Date) {
     const state = phase(edition, race, now)
     if (state === 'open') groups.open.push({ race, edition })
     if (state === 'drawing') groups.drawing.push({ race, edition })
-    if (state === 'upcoming' && edition.opens &&
-      startOf(edition.opens.value, race.tz).getTime() - now.getTime() <= 60 * DAY_MS) groups.soon.push({ race, edition })
+    if (state !== 'upcoming' || !edition.opens ||
+      startOf(edition.opens.value, race.tz).getTime() - now.getTime() > 60 * DAY_MS) continue
+    // Läuft die Vorausgabe noch, bleibt sie allein die Ausgabe des Laufs.
+    const shadowed = edition.opens.level === 'estimated' && file.editions.some(
+      (e) => e.raceId === race.id && e.year < edition.year && phase(e, race, now) === 'open')
+    if (!shadowed) groups.soon.push({ race, edition })
   }
   const at = ({ race, edition }: Entry) => momentTime(edition, race, now)
   for (const list of Object.values(groups)) list.sort((a, b) => at(a) - at(b))

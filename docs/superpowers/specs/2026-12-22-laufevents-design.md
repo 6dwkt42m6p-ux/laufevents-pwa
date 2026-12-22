@@ -43,9 +43,11 @@ Ein Commit mit `GITHUB_TOKEN` löst keinen anderen Push-Workflow aus, daher muss
    robots.txt. Übernommen werden nur einzelne Fakten für Katalogläufe, mit Quellenlink.
 4. **Zusammenführung:** offiziell > Drittquelle > Schätzung. Widersprechen sich Quellen, gewinnt die höhere Stufe und
    `conflict` wird gesetzt. Widersprechen sich zwei Drittquellen, bleibt der letzte gute Wert.
+   Bei gleicher Stufe bleibt auch ein später geprüfter gespeicherter Wert (Ausfall); Handkorrekturen brauchen ein neueres `checkedAt`.
 5. **Plausibilität:** `opens ≤ closes ≤ draw`, `closes` nicht nach dem Lauftag, Gebühr 10–1000. Verstöße werden nicht übernommen.
 6. **Schätzung:** Ohne Termin für die nächste Ausgabe gilt das letzte Fenster plus 364 Tage (gleicher Wochentag), Anzeige „ca.“.
    Ein geschätztes Fenster gilt nie als offen oder in Auslosung: vor dem Öffnungstermin „öffnet bald“, danach „unbekannt“.
+   Läuft ein Fenster ohne bekanntes Ende, entsteht die Folgeausgabe ab 120 Tagen vor ihrem geschätzten Start.
 7. **Vorschläge:** unbekannte europäische Läufe der Übersichten landen in `suggestions.json`; Aufnahme nur nach Zustimmung.
 
 Höchstens ein Abruf je Seite und Tag, generischer User-Agent ohne Kontaktdaten, 25 s Timeout. Fällt eine Quelle aus, laufen

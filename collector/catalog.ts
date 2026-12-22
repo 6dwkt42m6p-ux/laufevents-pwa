@@ -136,12 +136,18 @@ export const races: Race[] = [
 type Field = 'raceDay' | 'mode' | 'opens' | 'closes' | 'draw' | 'paymentDue' | 'fees' | 'soldOut'
 type Values = { [K in Field]?: NonNullable<Edition[K]>['value'] }
 
-/** Eine Ausgabe, deren Werte alle von `source` stammen; `other` ergänzt Werte anderer Seiten. */
-function edition(raceId: string, year: number, source: string, values: Values, other: [string, Values][] = []): Edition {
+/**
+ * Eine Ausgabe, deren Werte alle von `source` stammen; `other` ergänzt Werte anderer Seiten.
+ * Ein drittes Element in `other` ist das Prüfdatum dieser Werte, z. B. für eine spätere Handkorrektur.
+ */
+export function edition(
+  raceId: string, year: number, source: string, values: Values, other: [string, Values, string?][] = [],
+): Edition {
   const out: Record<string, unknown> = { id: `${raceId}-${year}`, raceId, year }
-  for (const [url, set] of [[source, values] as const, ...other]) {
+  const first: [string, Values, string?] = [source, values]
+  for (const [url, set, checkedAt = CHECKED] of [first, ...other]) {
     for (const [field, value] of Object.entries(set)) {
-      out[field] = { value, source: url, level: 'official', checkedAt: CHECKED } satisfies Fact<unknown>
+      out[field] = { value, source: url, level: 'official', checkedAt } satisfies Fact<unknown>
     }
   }
   return out as unknown as Edition
@@ -219,10 +225,11 @@ export const editions: Edition[] = [
   edition('cardiff-halbmarathon', 2027, 'https://www.cardiffhalfmarathon.co.uk/take-part/register/', {
     raceDay: '2027-10-03', mode: lottery, closes: '2026-10-18', draw: '2026-10-22',
   }),
-  edition('london-marathon', 2027, 'https://www.londonmarathonevents.co.uk/ballot', {
+  { ...edition('london-marathon', 2027, 'https://www.londonmarathonevents.co.uk/ballot', {
     mode: lottery, draw: '2026-07-09', paymentDue: '2026-07-31T16:00:00+01:00',
     fees: [{ amount: 275, currency: 'GBP', note: 'international' }],
   }, [['https://www.londonmarathonevents.co.uk/london-marathon', { raceDay: '2027-04-24' }]]),
+  raceDayNote: 'Zwei Lauftage: Sa 24.04. und So 25.04.2027' },
   edition('chicago-marathon', 2027, 'https://www.chicagomarathon.com/apply/', {
     raceDay: '2027-10-10', mode: lottery, closes: '2026-10-29T14:00:00-05:00', draw: '2026-12-08',
     fees: [{ amount: 260, currency: 'USD', note: 'ohne US-Wohnsitz' }, { amount: 250, currency: 'USD', note: 'mit US-Wohnsitz' }],

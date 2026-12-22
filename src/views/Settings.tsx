@@ -3,7 +3,7 @@ import { CopyField, ProfileForm } from '../components/CopyField'
 import PushSection from '../components/PushSection'
 import type { EventsFile } from '../../shared/types'
 import { formatWhen } from '../lib/format'
-import { exportData, importData } from '../lib/storage'
+import { exportData, hasOwnData, importData, isBackup } from '../lib/storage'
 
 function Backup({ onImport }: { onImport: () => void }) {
   const [withProfile, setWithProfile] = useState(false)
@@ -27,8 +27,13 @@ function Backup({ onImport }: { onImport: () => void }) {
     const input = e.target
     const file = input.files?.[0]
     if (!file) return
-    const ok = importData(await file.text())
+    const text = await file.text()
     input.value = ''
+    if (isBackup(text) && hasOwnData() && !window.confirm('Die Daten auf diesem Gerät durch die Sicherung ersetzen?')) {
+      setMessage('Nicht eingelesen, alles bleibt wie es ist.')
+      return
+    }
+    const ok = importData(text)
     setMessage(ok ? 'Sicherung eingelesen' : 'Diese Datei ist keine Laufevents-Sicherung.')
     if (ok) onImport()
   }
@@ -60,6 +65,10 @@ export default function Settings({ file, pushError, onPushSynced, onImport }: Pr
   const [version, setVersion] = useState(0)
   const calendar = new URL(`${import.meta.env.BASE_URL}data/laufevents.ics`, location.origin).href
   const failed = file?.sources.filter((s) => !s.ok) ?? []
+  const problems = [
+    ['Nicht erreichbar', failed.filter((s) => !s.reachable)],
+    ['Seite erreichbar, Angaben nicht erkannt', failed.filter((s) => s.reachable)],
+  ] as const
   return (
     <>
       <h1>Einstellungen</h1>
@@ -80,7 +89,9 @@ export default function Settings({ file, pushError, onPushSynced, onImport }: Pr
         <section className="card">
           <h2>Daten</h2>
           <p className="muted">Stand: {Number.isNaN(Date.parse(file.generatedAt)) ? 'unbekannt' : formatWhen(file.generatedAt)}</p>
-          {failed.length > 0 && <p className="warning">⚠ Nicht erreichbar: {failed.map((s) => s.id).join(', ')}</p>}
+          {problems.map(([label, list]) => list.length > 0 && (
+            <p key={label} className="warning">⚠ {label}: {list.map((s) => s.id).join(', ')}</p>
+          ))}
         </section>
       )}
     </>

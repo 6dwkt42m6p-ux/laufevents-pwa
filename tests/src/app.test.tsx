@@ -106,6 +106,48 @@ describe('App', () => {
     await open('#/lauf/gibtsnicht')
     expect(host.textContent).toContain('Lauf nicht gefunden')
   })
+  it('sagt im Detail, wenn es für den Anmeldestart keine Erinnerung geben kann', async () => {
+    const note = 'keine Erinnerung an den Anmeldestart'
+    await open('#/lauf/wien-halbmarathon', real)
+    expect(host.textContent).toContain(note)
+    act(() => root.unmount())
+    await open('#/lauf/frankfurt-marathon', real)
+    expect(host.textContent).not.toContain(note)
+  })
+  it('unterscheidet eine nicht erreichbare Quelle von einer ohne Regeltreffer', async () => {
+    const source = { url: 'https://example.org', ok: false, checkedAt: '2026-12-22T04:17:00Z' }
+    await open('#/einstellungen', { ...fixture, sources: [{ ...source, id: 'weg' }, { ...source, id: 'umgebaut', reachable: true }] })
+    expect(host.textContent).toContain('Nicht erreichbar: weg')
+    expect(host.textContent).toContain('Seite erreichbar, Angaben nicht erkannt: umgebaut')
+    expect(host.textContent).not.toContain('Nicht erreichbar: weg, umgebaut')
+  })
+  it('fragt vor dem Ersetzen vorhandener Daten nach', async () => {
+    const confirm = vi.fn(() => false)
+    vi.stubGlobal('confirm', confirm)
+    localStorage.setItem('laufevents.user', JSON.stringify({ favorites: ['a'], status: {} }))
+    await open('#/einstellungen', fixture)
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]')!
+    const backup = JSON.stringify({ version: 1, user: { favorites: ['b'], status: {} } })
+    const load = () => act(async () => {
+      Object.defineProperty(input, 'files', { configurable: true, value: [new File([backup], 's.json')] })
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      await new Promise((r) => setTimeout(r, 20))
+    })
+    await load()
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(localStorage.getItem('laufevents.user')).toContain('"a"')
+    confirm.mockReturnValue(true)
+    await load()
+    expect(localStorage.getItem('laufevents.user')).toContain('"b"')
+  })
+  it('nennt bei London beide Lauftage, im Detail und in der Karte', async () => {
+    const note = 'Zwei Lauftage: Sa 24.04. und So 25.04.2027'
+    await open('#/lauf/london-marathon', real)
+    expect(host.textContent).toContain(note)
+    act(() => root.unmount())
+    await open('#/alle', real)
+    expect(host.textContent).toContain(note)
+  })
   it('sagt in den Einstellungen ehrlich, dass Push noch fehlt, und bietet den Kalender an', async () => {
     await open('#/einstellungen', '', 404)
     expect(host.textContent).toContain('noch nicht verfügbar')

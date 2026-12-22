@@ -28,6 +28,7 @@ export default function RaceCard({ race, edition, data }: { race: Race; edition?
           <div>
             <dt>Lauftag</dt>
             <dd>{formatDay(edition.raceDay.value, edition.raceDay.level)} <LevelBadge fact={edition.raceDay} review={review('raceDay')} /></dd>
+            {edition.raceDayNote && <dd>{edition.raceDayNote}</dd>}
           </div>
         )}
         {next && fact && (

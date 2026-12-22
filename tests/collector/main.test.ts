@@ -43,6 +43,23 @@ test('eine Seite ohne Regeltreffer gilt als Fehler und markiert die Felder zur P
   expect(valencia.opens?.value).toBe('2026-12-15T11:00:00+01:00')
 })
 
+test('Regel ohne Treffer und nicht erreichbare Seite werden unterschieden und als Warnung ausgegeben', async () => {
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  const valencia = 'valenciaciudaddelrunning.com/en/marathon/'
+  const { file } = await collect(async (url) => {
+    if (url.includes(valencia)) return '<p>umgebaut</p>'
+    if (url === LAUFMIX_URL || url === RUNDIDA_URL) return onlyLists(url)
+    throw new Error('Status 503\n::error::fremd')
+  })
+  expect(file.sources.find((s) => s.url.includes(valencia))).toMatchObject({ ok: false, reachable: true })
+  expect(file.sources.filter((s) => s.reachable)).toHaveLength(1)
+  const lines = log.mock.calls.map(([line]) => String(line))
+  expect(lines.some((l) => l.startsWith('::warning::official-valencia-marathon: Regel ohne Treffer'))).toBe(true)
+  expect(lines.some((l) => l.includes('Status 503'))).toBe(true)
+  expect(lines.filter((l) => l.startsWith('::warning::')).every((l) => !l.includes('\n'))).toBe(true)
+  log.mockRestore()
+})
+
 test('alle Quellen ausgefallen: Fehler, nichts geschrieben', async () => {
   const write = vi.fn()
   const fail = async () => { throw new Error('offline') }

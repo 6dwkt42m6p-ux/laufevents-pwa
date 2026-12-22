@@ -47,6 +47,7 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
           <div>
             <dt>Lauftag</dt>
             <dd>{formatDay(raceDay.value, raceDay.level)} <Provenance fact={raceDay} review={review('raceDay')} /></dd>
+            {edition.raceDayNote && <dd>{edition.raceDayNote}</dd>}
           </div>
         )}
         {fields.map((field) => {
@@ -118,6 +119,9 @@ export default function RaceDetail({ raceId, data, back }: { raceId: string; dat
       </div>
       <p className="muted">{race.city}, {countryName(race.country)} · {distanceLabel(race.distance)}</p>
       {editions.length === 0 && <PhaseChip phase="unknown" />}
+      {!editions.some((e) => e.opens) && (
+        <p className="muted">Für diesen Lauf gibt es keine Erinnerung an den Anmeldestart: Er ist weder bekannt noch schätzbar.</p>
+      )}
       {editions.map((e) => <EditionCard key={e.id} race={race} edition={e} data={data} />)}
 
       <section className="card">

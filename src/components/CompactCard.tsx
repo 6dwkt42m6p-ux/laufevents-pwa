@@ -33,6 +33,7 @@ export default function CompactCard({ race, edition, followUp, data }: Props) {
         </div>
         <StarButton name={race.name} active={user.favorites.includes(race.id)} onToggle={() => toggleFavorite(race.id)} />
       </div>
+      {edition?.raceDayNote && <p className="line">{edition.raceDayNote}</p>}
       <p className="line">
         <PhaseChip phase={state} edition={edition} />
         {fees && fee && <span>{fee} <LevelBadge fact={fees} review={review('fees')} /></span>}

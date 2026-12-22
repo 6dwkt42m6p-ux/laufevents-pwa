@@ -210,3 +210,59 @@ test('needsReview ist eine sortierte Liste reiner Feldnamen, so wie die App sie 
   expect(e.needsReview).toEqual(['closes', 'fees', 'mode', 'raceDay'])
   for (const field of e.needsReview!) expect(allowed).toContain(field)
 })
+
+describe('letzter guter Wert bei ausgefallener Regel', () => {
+  const tiers = (amount: number) => [{ amount, currency: 'EUR' }]
+  const catalog = (checkedAt = '2026-12-22', draw = '2027-01-12', amount = 100) =>
+    edition({ draw: fact(draw, 'official', 'seite', checkedAt), fees: fact(tiers(amount), 'official', 'seite', checkedAt) })
+  const rule = (day: string) => edition({
+    draw: fact('2027-01-19', 'official', 'seite', `${day}T04:17:00.000Z`),
+    fees: fact(tiers(120), 'official', 'seite', `${day}T04:17:00.000Z`),
+  })
+  const run = (catalogs: Edition[], previous?: Edition) =>
+    get(build({ catalog: catalogs, previous: previous && [previous] }))
+
+  test('Katalog, Regel mit neuem Wert, Ausfall, Regel wieder da, Handkorrektur', () => {
+    const first = run([catalog(), rule('2026-12-23')])
+    expect(first.draw).toMatchObject({ value: '2027-01-19', conflict: true })
+    const failed = run([catalog()], first)
+    expect(failed.draw).toEqual(first.draw)
+    expect(failed.fees).toEqual(first.fees)
+    expect(run([catalog()], failed).draw).toEqual(first.draw)
+    const back = run([catalog(), rule('2026-12-26')], failed)
+    expect(back.draw).toMatchObject({ value: '2027-01-19', checkedAt: '2026-12-26T04:17:00.000Z', conflict: true })
+    expect(back.fees?.value).toEqual(tiers(120))
+    const corrected = run([catalog('2026-12-28', '2027-01-26', 130)], back)
+    expect(corrected.draw).toEqual(fact('2027-01-26', 'official', 'seite', '2026-12-28'))
+    expect(corrected.fees).toEqual(fact(tiers(130), 'official', 'seite', '2026-12-28'))
+  })
+  test('auch eine Abweichung innerhalb der Toleranz fällt nicht auf den alten Stand zurück', () => {
+    const prev = fact('2027-01-13', 'official', 'seite', '2026-12-23')
+    expect(mergeFact(prev, [fact('2027-01-12')], 'draw')).toEqual(prev)
+  })
+})
+
+describe('ausgefallene Drittquelle', () => {
+  const prev = third('2027-02-03', 'https://eins.example')
+  const other = [third('2027-02-24', 'https://zwei.example')]
+  const down: SourceStatus = { id: 'eins', url: 'https://eins.example', ok: false, checkedAt: NOW.toISOString() }
+
+  test('der letzte gute Wert bleibt mit conflict, solange seine Quelle ausgefallen ist', () => {
+    const catalog = [edition()]
+    const run = (sources: SourceStatus[]) => get(build({
+      catalog, previous: [edition({ opens: prev })], found: [found({ opens: other[0] })], sources,
+    }))
+    expect(run([down]).opens).toEqual({ ...prev, conflict: true })
+    expect(run([]).opens).toEqual(other[0])
+  })
+  test('für offizielle Werte entscheidet das Prüfdatum: die Handkorrektur gewinnt auch beim Ausfall', () => {
+    const old = fact('2027-02-03', 'official', 'seite', '2026-12-01')
+    const corrected = fact('2027-02-24', 'official', 'seite', '2026-12-22')
+    expect(mergeFact(old, [corrected], 'opens', new Set(['seite']))).toEqual(corrected)
+  })
+})
+
+test('der Hinweis zum Lauftag kommt aus dem Katalog in die Ausgabe', () => {
+  const note = 'Zwei Lauftage'
+  expect(get(build({ catalog: [edition({ raceDay: fact('2027-09-26'), raceDayNote: note })] })).raceDayNote).toBe(note)
+})

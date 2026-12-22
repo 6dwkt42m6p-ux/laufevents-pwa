@@ -13,6 +13,9 @@ import { parseRundida, RUNDIDA_URL } from './sources/rundida'
 
 interface Source { id: string; url: string; read(html: string): void }
 
+/** Die Seite kam an, aber mindestens eine Regel fand nichts. */
+class RuleMiss extends Error {}
+
 export async function run(deps: {
   fetchText: typeof getText; now: Date; readPrevious(): EventsFile | null; write(name: string, body: string): void
 }): Promise<void> {
@@ -33,7 +36,7 @@ export async function run(deps: {
         fromRules.push({ ...base, [rule.field]: { value, source: rule.url, level: 'official', checkedAt } })
       }
     }
-    if (missed.length) throw new Error(`Regel ohne Treffer: ${missed.join(', ')}`)
+    if (missed.length) throw new RuleMiss(`Regel ohne Treffer: ${missed.join(', ')}`)
   }
 
   const pages = new Map<string, OfficialRule[]>()
@@ -49,7 +52,10 @@ export async function run(deps: {
       read(await deps.fetchText(url))
       return { id, url, ok: true, checkedAt }
     } catch (error) {
-      return { id, url, ok: false, checkedAt, error: (error instanceof Error ? error.message : String(error)).slice(0, 200) }
+      // Eine Zeile: sonst könnte fremder Text weitere Workflow-Befehle einschleusen.
+      const message = (error instanceof Error ? error.message : String(error)).replace(/[\r\n]+/g, ' ').slice(0, 200)
+      console.log(`::warning::${id}: ${message}`)
+      return { id, url, ok: false, checkedAt, error: message, ...(error instanceof RuleMiss && { reachable: true }) }
     }
   }))
   if (status.every((s) => !s.ok)) throw new Error('Alle Quellen ausgefallen, nichts geschrieben')

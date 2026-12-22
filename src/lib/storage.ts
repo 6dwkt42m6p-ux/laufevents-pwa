@@ -64,10 +64,26 @@ export function exportData(includeProfile: boolean): string {
   }, null, 2)
 }
 
+/** Nur mit Favoritenliste und Statusobjekt: sonst würde eine fremde Datei alles leeren. */
+function readBackup(text: string) {
+  const data = parse(text)
+  if (!isObject(data) || data.version !== 1 || !isObject(data.user)) return null
+  if (!Array.isArray(data.user.favorites) || !isObject(data.user.status)) return null
+  return data
+}
+export const isBackup = (text: string) => readBackup(text) !== null
+
+/** Ob auf dem Gerät etwas liegt, das ein Import überschreiben würde. */
+export function hasOwnData(): boolean {
+  const user = loadUser()
+  return user.favorites.length > 0 || Object.keys(user.status).length > 0 || loadHidden().length > 0 ||
+    Object.values(loadProfile()).some(Boolean)
+}
+
 /** Ersetzt Favoriten, Status und Ausgeblendete; Anmeldedaten nur, wenn die Sicherung welche enthält. */
 export function importData(text: string): boolean {
-  const data = parse(text)
-  if (!isObject(data) || data.version !== 1 || !isObject(data.user)) return false
+  const data = readBackup(text)
+  if (!data) return false
   let ok = saveUser(toUser(data.user))
   ok = saveHidden(strings(data.hidden)) && ok
   if (isObject(data.profile)) ok = saveProfile(toProfile(data.profile)) && ok

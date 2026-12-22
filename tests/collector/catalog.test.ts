@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
-import { editions, races } from '../../collector/catalog'
+import { edition, editions, races } from '../../collector/catalog'
 import { buildFile } from '../../collector/merge'
 import type { Fact } from '../../shared/types'
 
@@ -57,4 +57,12 @@ test('ausverkaufte Läufe mit bekanntem Anmeldestart bekommen eine geschätzte F
   for (const id of ['hamburg-marathon-2028', 'koeln-halbmarathon-2028', 'wien-marathon-2028']) {
     expect(file.editions.find((e) => e.id === id)?.opens?.level, id).toBe('estimated')
   }
+})
+
+test('ein eigenes Prüfdatum je Eintrag ist möglich (Handkorrektur)', () => {
+  const e = edition('berlin-marathon', 2027, 'https://a.example', { opens: '2027-01-01' }, [
+    ['https://a.example', { draw: '2027-02-01' }, '2027-01-05'],
+  ])
+  expect(e.opens?.checkedAt).toBe('2026-12-22')
+  expect(e.draw?.checkedAt).toBe('2027-01-05')
 })
