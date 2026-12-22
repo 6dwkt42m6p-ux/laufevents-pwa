@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { EventsFile } from '../shared/types'
 import TabBar from './components/TabBar'
 import type { AppData } from './lib/appdata'
 import { isStale, loadEvents, parseRoute } from './lib/data'
+import { syncPush } from './lib/push'
 import { loadHidden, loadUser, saveHidden, saveUser } from './lib/storage'
 import AllRaces, { type Filters } from './views/AllRaces'
 import MyRaces from './views/MyRaces'
@@ -25,6 +26,8 @@ export default function App() {
   const [hidden, setHidden] = useState(loadHidden)
   const [now, setNow] = useState(() => new Date())
   const [saveFailed, setSaveFailed] = useState(false)
+  const [pushError, setPushError] = useState('')
+  const openedUser = useRef(user)
   const [filters, setFilters] = useState<Filters>({ distance: '', country: '', month: '', status: '', showHidden: false })
   const route = parseRoute(hash)
 
@@ -35,12 +38,24 @@ export default function App() {
     }
     // Ein gescheiterter Abruf ersetzt nie den Stand, den wir schon haben.
     const load = () => loadEvents(DATA_URL).then((next) => setFile((old) => next ?? old ?? null))
+    const sync = () => syncPush().then(setPushError)
     const onVisible = () => {
+      // Auch beim Verlassen: eine eben geänderte Auswahl soll noch raus.
+      sync()
       if (document.visibilityState !== 'visible') return
       setNow(new Date())
       load()
     }
+    // Tipp auf eine Mitteilung, während die App schon offen ist
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: unknown; hash?: unknown } | null
+      if (data?.type === 'navigate' && typeof data.hash === 'string' && data.hash.startsWith('#/')) location.hash = data.hash
+    }
+    const worker = navigator.serviceWorker
+    worker?.addEventListener('message', onMessage)
+    worker?.startMessages?.()
     load()
+    sync()
     const timer = setInterval(() => setNow(new Date()), 60_000)
     window.addEventListener('hashchange', onHash)
     document.addEventListener('visibilitychange', onVisible)
@@ -48,8 +63,16 @@ export default function App() {
       clearInterval(timer)
       window.removeEventListener('hashchange', onHash)
       document.removeEventListener('visibilitychange', onVisible)
+      worker?.removeEventListener('message', onMessage)
     }
   }, [])
+
+  // Geänderte Favoriten und Status gesammelt an den Erinnerungsdienst geben.
+  useEffect(() => {
+    if (user === openedUser.current) return
+    const timer = setTimeout(() => syncPush().then(setPushError), 2000)
+    return () => clearTimeout(timer)
+  }, [user])
 
   if (route.view !== 'race') {
     const current = hash || '#/'
@@ -79,7 +102,7 @@ export default function App() {
 
   const view = () => {
     if (route.view === 'settings') {
-      return <Settings file={file ?? null} onImport={() => { setUser(loadUser()); setHidden(loadHidden()) }} />
+      return <Settings file={file ?? null} pushError={pushError} onPushSynced={() => setPushError('')} onImport={() => { setUser(loadUser()); setHidden(loadHidden()) }} />
     }
     if (file === undefined) return <p className="muted">Lädt …</p>
     if (!data || !data.file.races.length) {
@@ -102,6 +125,9 @@ export default function App() {
       <main>
         {file && isStale(file, now) && <p className="warning">⚠ Die Daten sind älter als 48 Stunden.</p>}
         {saveFailed && <p className="warning" role="alert">⚠ Speichern auf diesem Gerät nicht möglich.</p>}
+        {pushError && (
+          <p className="warning" role="alert">⚠ Erinnerungen nicht aktuell. {pushError} <a href="#/einstellungen">Einstellungen</a></p>
+        )}
         {view()}
       </main>
       <TabBar active={route.view === 'race' ? parseRoute(lastTab).view : route.view} />

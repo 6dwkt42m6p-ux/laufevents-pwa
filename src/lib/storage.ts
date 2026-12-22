@@ -10,6 +10,7 @@ export const PROFILE_FIELDS: [keyof Profile, string][] = [
 
 const KEY = {
   user: 'laufevents.user', hidden: 'laufevents.hidden', profile: 'laufevents.profile', pairing: 'laufevents.pairing',
+  push: 'laufevents.push',
 }
 const STATUS: EntryStatus[] = ['applied', 'accepted', 'rejected']
 
@@ -48,6 +49,13 @@ export const loadPairing = () => {
   return typeof code === 'string' ? code : ''
 }
 export const savePairing = (code: string) => write(KEY.pairing, code)
+/** 'removing': ausgeschaltet, aber der Dienst muss seine Daten noch löschen. */
+export type PushState = 'off' | 'on' | 'removing'
+export const loadPushState = (): PushState => {
+  const state = read(KEY.push)
+  return state === 'on' || state === 'removing' ? state : 'off'
+}
+export const savePushState = (state: PushState) => write(KEY.push, state)
 
 /** Sicherung als JSON. Anmeldedaten nur auf ausdrücklichen Wunsch, der Kopplungscode nie. */
 export function exportData(includeProfile: boolean): string {

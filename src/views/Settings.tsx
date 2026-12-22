@@ -54,14 +54,16 @@ function Backup({ onImport }: { onImport: () => void }) {
   )
 }
 
-export default function Settings({ file, onImport }: { file: EventsFile | null; onImport: () => void }) {
+interface Props { file: EventsFile | null; pushError: string; onPushSynced: () => void; onImport: () => void }
+
+export default function Settings({ file, pushError, onPushSynced, onImport }: Props) {
   const [version, setVersion] = useState(0)
   const calendar = new URL(`${import.meta.env.BASE_URL}data/laufevents.ics`, location.origin).href
   const failed = file?.sources.filter((s) => !s.ok) ?? []
   return (
     <>
       <h1>Einstellungen</h1>
-      <PushSection />
+      <PushSection syncError={pushError} onSynced={onPushSynced} />
       <section className="card">
         <h2>Kalender-Abo</h2>
         <p className="muted">Alle Termine in deinem Kalender. Das iPhone zeigt bei Abos nicht immer Erinnerungen an.</p>

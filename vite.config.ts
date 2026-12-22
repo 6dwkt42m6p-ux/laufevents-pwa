@@ -14,6 +14,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'push-sw.ts',
       registerType: 'autoUpdate',
       manifest: {
         name: 'Laufevents',
@@ -32,19 +35,8 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Kalender und Daten nie mit der App-Seite beantworten
-        navigateFallbackDenylist: [/\/data\//],
-        runtimeCaching: [
-          {
-            // Immer erst frisch laden, offline gilt der letzte Stand
-            urlPattern: /\/data\/events\.json$/,
-            handler: 'NetworkFirst',
-            options: { cacheName: 'events', networkTimeoutSeconds: 8 },
-          },
-        ],
-      },
+      // Eigener Service Worker wegen Push; die Cache-Regeln stehen dort.
+      injectManifest: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] },
     }),
   ],
 })
