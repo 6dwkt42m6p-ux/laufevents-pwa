@@ -1,6 +1,6 @@
 import { addDays, dayIn, endOf, isDateOnly } from '../../shared/time'
 import type { Phase } from '../../shared/status'
-import type { Fact, FeeTier, Level, Mode, When, WhenField } from '../../shared/types'
+import type { Edition, Fact, FeeTier, Level, Mode, When, WhenField } from '../../shared/types'
 
 const HOME = 'Europe/Berlin'
 
@@ -20,10 +20,23 @@ const weekday = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', weekday: 'sh
 const clock = new Intl.DateTimeFormat('de-DE', { timeZone: HOME, hour: '2-digit', minute: '2-digit' })
 
 const germanDay = (day: string) => dateFormat.format(new Date(`${day}T00:00:00Z`))
-export const formatDay = (day: string) => `${weekday.format(new Date(`${day}T00:00:00Z`))} ${germanDay(day)}`
+const estimatePrefix = (level?: Level) => (level === 'estimated' ? 'ca. ' : '')
+export const formatDay = (day: string, level?: Level) =>
+  `${estimatePrefix(level)}${weekday.format(new Date(`${day}T00:00:00Z`))} ${germanDay(day)}`
+/** Nur das Datum (deutsche Zeit), für knappe Zeilen. */
+export const shortDay = (when: When, level?: Level) => estimatePrefix(level) + germanDay(dayIn(when, HOME))
+
+export function phaseLabel(phase: Phase, edition?: Edition): string {
+  if (phase === 'upcoming' && edition?.opens?.level === 'estimated') return 'öffnet voraussichtlich'
+  if (phase === 'unknown') {
+    if ([edition?.opens, edition?.closes].some((f) => f?.level === 'estimated')) return 'Termin nur geschätzt'
+    if (edition?.raceDay) return 'Anmeldetermin unbekannt'
+  }
+  return PHASE_LABEL[phase]
+}
 
 export function formatWhen(when: When, level?: Level): string {
-  const prefix = level === 'estimated' ? 'ca. ' : ''
+  const prefix = estimatePrefix(level)
   if (isDateOnly(when)) return prefix + germanDay(when) + (prefix ? '' : ', Uhrzeit unbekannt')
   return `${prefix}${germanDay(dayIn(when, HOME))}, ${clock.format(new Date(when))} Uhr (deutsche Zeit)`
 }
@@ -56,11 +69,48 @@ export function formatAmount({ amount, currency }: FeeTier): string {
   }
 }
 
-/** Aktuell gültige Preisstufe: die früheste, deren Frist noch läuft, sonst die ohne Frist. */
-export function formatFee(tiers: FeeTier[], tz: string, now: Date): string | null {
-  const end = (t: FeeTier) => (t.until ? endOf(t.until, tz).getTime() : Infinity)
-  const current = tiers.filter((t) => end(t) > now.getTime()).sort((a, b) => end(a) - end(b))[0]
-  return current ? formatAmount(current) : null
+const INTERNATIONAL = /international|ohne .*wohnsitz|non-?resident|ausl(and|änd)/i
+const BY_ENTRIES = /platz|teilnehmer/i
+const tierEnd = (t: FeeTier, tz: string) => (t.until ? endOf(t.until, tz).getTime() : Infinity)
+
+export const isExpired = (tier: FeeTier, tz: string, now: Date) => tierEnd(tier, tz) <= now.getTime()
+
+/**
+ * Gebühr in einer Zeile: gültige Stufe plus nächste mit Datum. Von mehreren Beträgen zählt der internationale;
+ * Stufen nach Teilnehmerzahl (ohne Datum) werden zur Spanne. null, wenn keine Stufe mehr gilt.
+ */
+export function feeSummary(tiers: FeeTier[], tz: string, now: Date): string | null {
+  const international = tiers.filter((t) => INTERNATIONAL.test(t.note ?? ''))
+  const pool = international.length ? international : tiers
+  if (pool.length > 1 && pool.every((t) => !t.until && BY_ENTRIES.test(t.note ?? ''))) {
+    const sorted = [...pool].sort((a, b) => a.amount - b.amount)
+    const low = new Intl.NumberFormat('de-DE').format(sorted[0].amount)
+    return `${low}–${formatAmount(sorted[sorted.length - 1])}, steigt mit der Teilnehmerzahl`
+  }
+  const [current, ...later] = pool.filter((t) => !isExpired(t, tz, now)).sort((a, b) => tierEnd(a, tz) - tierEnd(b, tz))
+  if (!current) return null
+  const text = formatAmount(current) + (current.note ? ` (${current.note})` : '')
+  const next = later.find((t) => tierEnd(t, tz) > tierEnd(current, tz))
+  if (!current.until || !next) return text
+  // Die nächste Stufe gilt ab dem Augenblick nach Fristende.
+  const from = isDateOnly(current.until)
+    ? addDays(current.until, 1)
+    : dayIn(new Date(Date.parse(current.until) + 60_000).toISOString(), tz)
+  return `${text} · ab ${germanDay(from)}: ${formatAmount(next)}`
+}
+
+/** Eine Zeile für „aktuelle Ausgabe zu, nächste nur geschätzt“. */
+export function followUpText(current: Edition, state: Phase, next: Edition, now: Date): string {
+  const head = `${current.year} ${state === 'sold-out' ? 'ausverkauft' : 'geschlossen'} · ${next.year}: `
+  const word = next.mode?.value === 'lottery' ? 'Bewerbung' : 'Anmeldung'
+  const today = dayIn(now.toISOString(), HOME)
+  const ahead = (when?: When) => when !== undefined && dayIn(when, HOME) > today
+  const opens = next.opens?.value
+  const closes = next.closes?.value
+  const [when, preposition] = ahead(opens) ? [opens!, 'ab'] : ahead(closes) ? [closes!, 'bis'] : []
+  return head + (when
+    ? `${word} ca. ${preposition} ${shortDay(when)} (ca. ${countdown(when, now)})`
+    : 'Termin noch nicht bekannt')
 }
 
 /** Nur https-Adressen aus den Daten werden verlinkt. */
@@ -78,5 +128,7 @@ export const countryName = (country: string) => (/^[A-Z]{2}$/.test(country) ? re
 
 export const distanceLabel = (distance: string) => (distance === 'HM' ? 'Halbmarathon' : 'Marathon')
 
-export const conflictText = ({ name, days }: { name: string; days: number }) =>
-  days === 0 ? `Am selben Tag wie ${name}` : `Nur ${days} ${days === 1 ? 'Tag' : 'Tage'} Abstand zu ${name}`
+export function conflictText({ name, days, estimated }: { name: string; days: number; estimated?: boolean }) {
+  const text = days === 0 ? `am selben Tag wie ${name}` : `nur ${days} ${days === 1 ? 'Tag' : 'Tage'} Abstand zu ${name}`
+  return estimated ? `Voraussichtlich ${text}` : text[0].toUpperCase() + text.slice(1)
+}

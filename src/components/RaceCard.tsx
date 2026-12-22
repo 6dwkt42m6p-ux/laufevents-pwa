@@ -1,7 +1,7 @@
 import { nextMoment, phase } from '../../shared/status'
 import type { Edition, Race } from '../../shared/types'
 import { raceConflicts } from '../lib/data'
-import { FIELD_LABEL, conflictText, countdown, countryName, distanceLabel, formatDay, formatFee, formatWhen } from '../lib/format'
+import { FIELD_LABEL, conflictText, countdown, countryName, distanceLabel, feeSummary, formatDay, formatWhen } from '../lib/format'
 import type { AppData } from '../lib/appdata'
 import LevelBadge from './LevelBadge'
 import PhaseChip from './PhaseChip'
@@ -11,7 +11,7 @@ export default function RaceCard({ race, edition, data }: { race: Race; edition?
   const { file, user, now, toggleFavorite } = data
   const next = edition && nextMoment(edition, race, now)
   const fact = next && edition?.[next.field]
-  const fee = edition?.fees && formatFee(edition.fees.value, race.tz, now)
+  const fee = edition?.fees && feeSummary(edition.fees.value, race.tz, now)
   const review = (field: string) => edition?.needsReview?.includes(field)
   return (
     <article className="card">
@@ -22,12 +22,12 @@ export default function RaceCard({ race, edition, data }: { race: Race; edition?
         <StarButton name={race.name} active={user.favorites.includes(race.id)} onToggle={() => toggleFavorite(race.id)} />
       </div>
       <p className="muted">{race.city}, {countryName(race.country)} · {distanceLabel(race.distance)}</p>
-      <PhaseChip phase={edition ? phase(edition, race, now) : 'unknown'} />
+      <PhaseChip phase={edition ? phase(edition, race, now) : 'unknown'} edition={edition} />
       <dl className="facts">
         {edition?.raceDay && (
           <div>
             <dt>Lauftag</dt>
-            <dd>{formatDay(edition.raceDay.value)} <LevelBadge fact={edition.raceDay} review={review('raceDay')} /></dd>
+            <dd>{formatDay(edition.raceDay.value, edition.raceDay.level)} <LevelBadge fact={edition.raceDay} review={review('raceDay')} /></dd>
           </div>
         )}
         {next && fact && (

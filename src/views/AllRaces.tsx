@@ -1,7 +1,7 @@
 import { phase } from '../../shared/status'
-import RaceCard from '../components/RaceCard'
+import CompactCard from '../components/CompactCard'
 import type { AppData } from '../lib/appdata'
-import { shownEdition } from '../lib/data'
+import { cardEditions } from '../lib/data'
 import { PHASE_LABEL, countryName, distanceLabel } from '../lib/format'
 
 export interface Filters { distance: string; country: string; month: string; status: string; showHidden: boolean }
@@ -25,7 +25,7 @@ export default function AllRaces({ data, filters, onFilter }: Props) {
     .map((c): [string, string] => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1], 'de'))
 
   const entries = file.races
-    .map((race) => ({ race, edition: shownEdition(file.editions, race, now) }))
+    .map((race) => ({ race, ...cardEditions(file.editions, race, now) }))
     .filter(({ race, edition }) =>
       (filters.showHidden || !hidden.includes(race.id)) &&
       (!filters.distance || race.distance === filters.distance) &&
@@ -51,7 +51,7 @@ export default function AllRaces({ data, filters, onFilter }: Props) {
         </label>
       )}
       {entries.length === 0 && <p className="muted">Kein Lauf passt zu diesem Filter.</p>}
-      {entries.map(({ race, edition }) => <RaceCard key={race.id} race={race} edition={edition} data={data} />)}
+      {entries.map((e) => <CompactCard key={e.race.id} {...e} data={data} />)}
     </>
   )
 }

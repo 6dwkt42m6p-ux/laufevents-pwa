@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupNow, isStale, loadEvents, parseEvents, parseRoute, raceConflicts, shownEdition } from '../../src/lib/data'
+import { groupNow, isStale, loadEvents, parseEvents, parseRoute, raceConflicts, cardEditions } from '../../src/lib/data'
 import type { Edition, EventsFile, Race } from '../../shared/types'
 import fixture from '../fixtures/events.json'
 
@@ -44,12 +44,35 @@ describe('Ansicht Jetzt', () => {
 })
 
 describe('Ausgaben', () => {
-  it('zeigt die nächste Ausgabe, deren Lauftag noch kommt', () => {
-    const old = { ...ed('a', { raceDay: fact('2026-05-01') }), id: 'a-2026', year: 2026 }
-    const next = ed('a', { raceDay: fact('2027-05-01') })
-    expect(shownEdition([next, old], race('a'), now)?.id).toBe('a-2027')
-    expect(shownEdition([old], race('a'), now)?.id).toBe('a-2026')
-    expect(shownEdition([], race('a'), now)).toBeUndefined()
+  const at = (year: number, rest: Partial<Edition>) => ({ ...ed('a', rest), id: `a-${year}`, year })
+  const est = <T>(value: T) => ({ ...fact(value), level: 'estimated' as const })
+  const pick = (...list: Edition[]) => {
+    const c = cardEditions(list, race('a'), now)
+    return [c.edition?.id, c.followUp?.id]
+  }
+  it('nimmt ohne kommende Ausgabe die letzte, ohne Ausgabe nichts', () => {
+    expect(pick(at(2026, { raceDay: fact('2026-05-01') }))).toEqual(['a-2026', undefined])
+    expect(pick()).toEqual([undefined, undefined])
+  })
+  it('bevorzugt offen vor Auslosung vor nächstem Termin', () => {
+    const open = at(2029, { opens: fact('2026-12-01') })
+    const drawing = at(2028, { mode: fact('lottery' as const), closes: fact('2026-12-01'), draw: fact('2027-01-10') })
+    const soon = at(2027, { opens: fact('2026-12-23') })
+    expect(pick(soon, drawing, open)).toEqual(['a-2029', undefined])
+    expect(pick(soon, drawing)).toEqual(['a-2028', undefined])
+  })
+  it('nimmt sonst die Ausgabe mit dem nächsten Termin, dann die mit dem nächsten Lauftag', () => {
+    expect(pick(at(2027, { opens: fact('2027-03-01') }), at(2028, { opens: fact('2027-02-01') })))
+      .toEqual(['a-2028', undefined])
+    expect(pick(at(2028, { raceDay: fact('2028-05-01') }), at(2027, { raceDay: fact('2027-05-01') })))
+      .toEqual(['a-2027', undefined])
+  })
+  it.each([
+    ['geschlossen', { closes: fact('2026-12-01') }],
+    ['ausverkauft', { soldOut: fact(true) }],
+  ])('stellt neben eine Ausgabe, die %s ist, die geschätzte nächste', (_, current) => {
+    expect(pick(at(2027, { raceDay: fact('2027-05-01'), ...current }), at(2028, { opens: est('2027-04-01') })))
+      .toEqual(['a-2027', 'a-2028'])
   })
   it('meldet Konflikte nur gegen beworbene Läufe und Plätze, nie gegen sich selbst', () => {
     const f = file([
@@ -58,7 +81,12 @@ describe('Ausgaben', () => {
     ])
     const user = { favorites: [], status: { 'a-2027': 'applied', 'b-2027': 'applied', 'c-2027': 'accepted', 'd-2027': 'rejected' } } as const
     expect(raceConflicts(f, { favorites: [], status: { ...user.status } }, f.editions[0]))
-      .toEqual([{ name: 'b', days: 0 }, { name: 'c', days: 14 }])
+      .toEqual([{ name: 'b', days: 0, estimated: false }, { name: 'c', days: 14, estimated: false }])
+  })
+  it('merkt Konflikte mit geschätztem Lauftag', () => {
+    const f = file([ed('a', { raceDay: fact('2027-04-04') }),
+      ed('b', { raceDay: { ...fact('2027-04-04'), level: 'estimated' } })])
+    expect(raceConflicts(f, { favorites: [], status: { 'b-2027': 'applied' } }, f.editions[0])[0].estimated).toBe(true)
   })
 })
 

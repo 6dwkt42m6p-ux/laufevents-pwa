@@ -12,7 +12,7 @@ const objects = (x: unknown) => (Array.isArray(x) ? x.filter(isObject) : [])
 const isDay = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(x))
 const isWhen = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}/.test(x) && !Number.isNaN(Date.parse(x))
 const isFee = (x: unknown) => isObject(x) && typeof x.amount === 'number' && isText(x.currency) &&
-  (x.until === undefined || isWhen(x.until))
+  (x.until === undefined || isWhen(x.until)) && (x.note === undefined || isText(x.note))
 
 const FACTS: Record<string, (value: unknown) => boolean> = {
   raceDay: isDay, mode: (v) => ['lottery', 'first-come', 'qualification'].includes(v as string),
@@ -67,17 +67,43 @@ export const isStale = (file: EventsFile, now: Date) => !(now.getTime() - Date.p
 
 export interface Entry { race: Race; edition: Edition }
 
-/** Die Ausgabe, die für einen Lauf angezeigt wird: bevorzugt eine mit laufender Anmeldung, sonst die nächste. */
-export function shownEdition(editions: Edition[], race: Race, now: Date): Edition | undefined {
-  const own = editions.filter((e) => e.raceId === race.id).sort((a, b) => a.year - b.year)
-  const ahead = upcomingEditions(own, race, now)
-  return ahead.find((e) => ['open', 'upcoming', 'drawing'].includes(phase(e, race, now))) ?? ahead[0] ?? own.at(-1)
-}
+const own = (editions: Edition[], race: Race) =>
+  editions.filter((e) => e.raceId === race.id).sort((a, b) => a.year - b.year)
 
 /** Ausgaben, deren Lauftag noch nicht erreicht ist. */
 export const upcomingEditions = (editions: Edition[], race: Race, now: Date) =>
-  editions.filter((e) => e.raceId === race.id && !(e.raceDay && now >= startOf(e.raceDay.value, race.tz)))
-    .sort((a, b) => a.year - b.year)
+  own(editions, race).filter((e) => !(e.raceDay && now >= startOf(e.raceDay.value, race.tz)))
+
+/** Alle Ausgaben eines Laufs: kommende zuerst, vergangene danach (neueste vorn). */
+export function listEditions(editions: Edition[], race: Race, now: Date) {
+  const ahead = upcomingEditions(editions, race, now)
+  return [...ahead, ...own(editions, race).filter((e) => !ahead.includes(e)).reverse()]
+}
+
+const isEstimated = (e: Edition) => (e.opens ?? e.closes ?? e.raceDay)?.level === 'estimated'
+
+/**
+ * Was die Karte eines Laufs zeigt: offen, sonst in Auslosung. Ist die aktuelle Ausgabe zu und die nächste
+ * geschätzt, beide (followUp). Sonst die mit dem nächsten Termin, dann die mit dem nächsten Lauftag.
+ */
+export function cardEditions(editions: Edition[], race: Race, now: Date): { edition?: Edition; followUp?: Edition } {
+  const ahead = upcomingEditions(editions, race, now)
+  const [current, next] = ahead
+  if (!current) return { edition: own(editions, race).at(-1) }
+  const running = ahead.find((e) => phase(e, race, now) === 'open') ?? ahead.find((e) => phase(e, race, now) === 'drawing')
+  if (running) return { edition: running }
+  if (next && isEstimated(next) && ['closed', 'sold-out'].includes(phase(current, race, now))) {
+    return { edition: current, followUp: next }
+  }
+  const dated = ahead.map((edition) => ({ edition, at: momentTime(edition, race, now) })).sort((a, b) => a.at - b.at)
+  return { edition: dated[0].at < Number.MAX_SAFE_INTEGER ? dated[0].edition : current }
+}
+
+/** Zeitpunkt des nächsten Termins zum Sortieren; ohne Termin ganz hinten. */
+export function momentTime(edition: Edition | undefined, race: Race, now: Date): number {
+  const next = edition && nextMoment(edition, race, now)
+  return next ? startOf(next.when, race.tz).getTime() : Number.MAX_SAFE_INTEGER
+}
 
 export function groupNow(file: EventsFile, hidden: string[], now: Date) {
   const races = new Map(file.races.map((r) => [r.id, r]))
@@ -91,16 +117,15 @@ export function groupNow(file: EventsFile, hidden: string[], now: Date) {
     if (state === 'upcoming' && edition.opens &&
       startOf(edition.opens.value, race.tz).getTime() - now.getTime() <= 60 * DAY_MS) groups.soon.push({ race, edition })
   }
-  const at = ({ race, edition }: Entry) => {
-    const next = nextMoment(edition, race, now)
-    return next ? startOf(next.when, race.tz).getTime() : Number.MAX_SAFE_INTEGER
-  }
+  const at = ({ race, edition }: Entry) => momentTime(edition, race, now)
   for (const list of Object.values(groups)) list.sort((a, b) => at(a) - at(b))
   return groups
 }
 
+export interface Conflict { name: string; days: number; estimated: boolean }
+
 /** Zu nahe Läufe mit Status beworben oder Platz. */
-export function raceConflicts(file: EventsFile, user: UserState, edition: Edition): { name: string; days: number }[] {
+export function raceConflicts(file: EventsFile, user: UserState, edition: Edition): Conflict[] {
   if (!edition.raceDay) return []
   const others = file.editions.flatMap((e) => {
     const status = user.status[e.id]
@@ -108,8 +133,11 @@ export function raceConflicts(file: EventsFile, user: UserState, edition: Editio
       ? [{ editionId: e.id, day: e.raceDay.value }] : []
   })
   return conflicts(edition.raceDay.value, others).map(({ editionId, days }) => {
-    const raceId = file.editions.find((e) => e.id === editionId)!.raceId
-    return { name: file.races.find((r) => r.id === raceId)?.name ?? raceId, days }
+    const other = file.editions.find((e) => e.id === editionId)!
+    return {
+      name: file.races.find((r) => r.id === other.raceId)?.name ?? other.raceId, days,
+      estimated: [edition, other].some((e) => e.raceDay?.level === 'estimated'),
+    }
   })
 }
 

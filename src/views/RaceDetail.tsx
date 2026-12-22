@@ -1,13 +1,15 @@
 import { nextMoment, phase } from '../../shared/status'
+import { isDateOnly } from '../../shared/time'
 import type { Alternative, Edition, Fact, Race, WhenField } from '../../shared/types'
 import { ProfileCopyList } from '../components/CopyField'
 import LevelBadge from '../components/LevelBadge'
 import PhaseChip from '../components/PhaseChip'
 import StarButton from '../components/StarButton'
 import type { AppData } from '../lib/appdata'
-import { raceConflicts, upcomingEditions } from '../lib/data'
+import { listEditions, raceConflicts } from '../lib/data'
 import {
-  FIELD_LABEL, MODE_LABEL, conflictText, countdown, countryName, distanceLabel, formatAmount, formatDay, formatWhen, safeUrl,
+  FIELD_LABEL, MODE_LABEL, conflictText, countdown, countryName, distanceLabel, formatAmount, formatDay, formatWhen, isExpired,
+  safeUrl, shortDay,
 } from '../lib/format'
 
 const STATUS = [[undefined, 'Offen'], ['applied', 'Beworben'], ['accepted', 'Platz'], ['rejected', 'Absage']] as const
@@ -23,7 +25,7 @@ function ExternalLink({ url, className, children }: { url?: string; className?: 
 function Provenance({ fact, review }: { fact: Fact<unknown>; review?: boolean }) {
   return (
     <span className="provenance">
-      <LevelBadge fact={fact} review={review} />
+      <LevelBadge fact={fact} review={review} sources />
       <ExternalLink url={fact.source}>Quelle</ExternalLink>
     </span>
   )
@@ -38,13 +40,13 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
   return (
     <section className="card">
       <h2>Ausgabe {edition.year}</h2>
-      <PhaseChip phase={phase(edition, race, now)} />
+      <PhaseChip phase={phase(edition, race, now)} edition={edition} />
       {raceConflicts(file, user, edition).map((c) => <p key={c.name} className="warning">⚠ {conflictText(c)}</p>)}
       <dl className="facts">
         {raceDay && (
           <div>
             <dt>Lauftag</dt>
-            <dd>{formatDay(raceDay.value)} <Provenance fact={raceDay} review={review('raceDay')} /></dd>
+            <dd>{formatDay(raceDay.value, raceDay.level)} <Provenance fact={raceDay} review={review('raceDay')} /></dd>
           </div>
         )}
         {fields.map((field) => {
@@ -63,20 +65,24 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
         {mode && (
           <div>
             <dt>Verfahren</dt>
-            <dd>{MODE_LABEL[mode.value]} <Provenance fact={mode} review={review('mode')} /></dd>
+            <dd>{mode.level === 'estimated' && 'voraussichtlich '}{MODE_LABEL[mode.value]} <Provenance fact={mode} review={review('mode')} /></dd>
           </div>
         )}
         {fees && (
           <div>
             <dt>Gebühr</dt>
             <dd>
-              {fees.value.map((tier, i) => (
-                <span key={i}>
-                  {formatAmount(tier)}
-                  {tier.until && ` bis ${formatWhen(tier.until)}`}
-                  {tier.note && ` · ${tier.note}`}
-                </span>
-              ))}
+              {fees.value.map((tier, i) => {
+                const expired = isExpired(tier, race.tz, now)
+                return (
+                  <span key={i} className={expired ? 'expired' : undefined}>
+                    {formatAmount(tier)}
+                    {tier.until && ` bis ${isDateOnly(tier.until) ? shortDay(tier.until) : formatWhen(tier.until)}`}
+                    {tier.note && ` · ${tier.note}`}
+                    {expired && ' (abgelaufen)'}
+                  </span>
+                )
+              })}
               <Provenance fact={fees} review={review('fees')} />
             </dd>
           </div>
@@ -100,9 +106,7 @@ export default function RaceDetail({ raceId, data, back }: { raceId: string; dat
   const backLink = <a className="back" href={back}>‹ Zurück</a>
   if (!race) return <>{backLink}<h1>Lauf nicht gefunden</h1></>
 
-  const ahead = upcomingEditions(file.editions, race, now)
-  const past = file.editions.filter((e) => e.raceId === race.id).sort((a, b) => b.year - a.year)
-  const editions = ahead.length ? ahead : past.slice(0, 1)
+  const editions = listEditions(file.editions, race, now)
   const isHidden = hidden.includes(race.id)
 
   return (

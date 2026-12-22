@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import fixture from '../fixtures/events.json'
+import real from '../../public/data/events.json'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let root: Root
@@ -52,6 +53,46 @@ describe('App', () => {
     await click('Beworben')
     expect(JSON.parse(localStorage.getItem('laufevents.user')!)).toEqual(
       { favorites: ['offen'], status: { 'los-2027': 'applied', 'offen-2027': 'applied' } })
+  })
+  const cards = () => [...host.querySelectorAll('article.card')]
+  const card = (name: string) => cards().find((c) => c.querySelector('h3')?.textContent === name)!
+  const headings = (tag: string) => [...host.querySelectorAll(tag)].map((h) => h.textContent)
+
+  it('kennzeichnet in Karten nur Abweichungen, „offiziell“ steht bei den Quellen im Detail', async () => {
+    await open('')
+    expect(host.textContent).not.toContain('offiziell')
+    act(() => root.unmount())
+    await open('#/lauf/offen')
+    expect(host.textContent).toContain('offiziell')
+  })
+  it('zeigt je Lauf genau eine Karte, auch ohne Ausgabe und mit zwei Ausgaben', async () => {
+    await open('#/alle', real)
+    expect(cards()).toHaveLength(real.races.length)
+    expect(card('München Marathon').textContent).toContain('Termin noch nicht bekannt')
+    expect(card('Berliner Halbmarathon').textContent).toContain('2027 geschlossen · 2028: Bewerbung ca. ab 01.04.2027')
+    expect(card('Frankfurt Marathon').textContent).toContain('steigt mit der Teilnehmerzahl')
+    expect(host.textContent).not.toContain('offiziell')
+  })
+  it('listet im Detail alle Ausgaben und kennzeichnet abgelaufene Preisstufen', async () => {
+    await open('#/lauf/hamburg-halbmarathon', real)
+    expect(host.textContent).toContain('(abgelaufen)')
+    act(() => root.unmount())
+    await open('#/lauf/valencia-marathon', real)
+    expect(headings('h2')).toEqual(expect.arrayContaining(['Ausgabe 2027', 'Ausgabe 2028']))
+    expect(host.textContent).toContain('ca. So 03.12.2028')
+  })
+  it('trennt unter Meine die Läufe mit Status von den Favoriten', async () => {
+    localStorage.setItem('laufevents.user',
+      '{"favorites":["muenchen-marathon","valencia-marathon"],"status":{"wien-marathon-2027":"accepted"}}')
+    await open('#/meine', real)
+    expect(headings('h2')).toEqual(['Meine Läufe', 'Favoriten'])
+    expect(cards().map((c) => c.querySelector('h3')!.textContent))
+      .toEqual(['Vienna City Marathon', 'Valencia Marathon', 'München Marathon'])
+    expect(card('Valencia Marathon').textContent).toContain('Auslosung')
+  })
+  it('zeichnet die Tab-Symbole als SVG', async () => {
+    await open('')
+    expect(host.querySelectorAll('.tabs svg')).toHaveLength(4)
   })
   it('rendert nur https-Links mit noopener', async () => {
     const bad = structuredClone(fixture)
