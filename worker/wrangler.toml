@@ -1,0 +1,17 @@
+name = "laufevents-push"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "138a5311335a43bcb72b7ed29ce6e2ed"
+
+# Keine Geheimnisse. PAIRING_CODE und VAPID_PRIVATE_KEY per `wrangler secret put`.
+[vars]
+EVENTS_URL = "https://6dwkt42m6p-ux.github.io/laufevents-pwa/data/events.json"
+ALLOWED_ORIGIN = "https://6dwkt42m6p-ux.github.io"
+VAPID_SUBJECT = "https://6dwkt42m6p-ux.github.io/laufevents-pwa/"
+VAPID_PUBLIC_KEY = "BIpu_XxcOIoK2BS8z1zg-7BSiXaSLB6iaO4paTmVXlrQakIUq9Y-gWtymQ8QNQQsiCiqi_f4OUKz9s5yIunEwtQ"

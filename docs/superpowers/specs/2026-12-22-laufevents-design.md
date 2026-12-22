@@ -31,7 +31,8 @@ Ein Commit mit `GITHUB_TOKEN` löst keinen anderen Push-Workflow aus, daher muss
   `draw`, `paymentDue`, Gebührenstufen, `soldOut`.
 - Jeder Wert ist ein **Fact**: `value`, `source` (URL), `level` (`official`, `third-party`, `estimated`), `checkedAt`, `conflict`.
 - Zeitpunkte sind entweder reine Daten (`2027-02-03`) oder exakte Zeiten mit Zeitzone des Laufs. Eine fehlende Uhrzeit wird
-  nie erfunden, sondern als „Uhrzeit unbekannt“ angezeigt.
+  nie erfunden, sondern als „Uhrzeit unbekannt“ angezeigt. Exakte Zeiten werden mit dem Offset des Laufs gespeichert
+  (`2026-12-15T11:00:00+01:00`), nie mit `Z`: die ersten 10 Zeichen sind das Ortsdatum.
 - Favoriten und Reminder hängen an der Race, damit sie für die nächste Ausgabe weitergelten. Der Bewerbungsstatus hängt an der Edition.
 
 ## Sammler
@@ -42,8 +43,11 @@ Ein Commit mit `GITHUB_TOKEN` löst keinen anderen Push-Workflow aus, daher muss
    robots.txt. Übernommen werden nur einzelne Fakten für Katalogläufe, mit Quellenlink.
 4. **Zusammenführung:** offiziell > Drittquelle > Schätzung. Widersprechen sich Quellen, gewinnt die höhere Stufe und
    `conflict` wird gesetzt. Widersprechen sich zwei Drittquellen, bleibt der letzte gute Wert.
+   Bei gleicher Stufe bleibt auch ein später geprüfter gespeicherter Wert (Ausfall); Handkorrekturen brauchen ein neueres `checkedAt`.
 5. **Plausibilität:** `opens ≤ closes ≤ draw`, `closes` nicht nach dem Lauftag, Gebühr 10–1000. Verstöße werden nicht übernommen.
 6. **Schätzung:** Ohne Termin für die nächste Ausgabe gilt das letzte Fenster plus 364 Tage (gleicher Wochentag), Anzeige „ca.“.
+   Ein geschätztes Fenster gilt nie als offen oder in Auslosung: vor dem Öffnungstermin „öffnet bald“, danach „unbekannt“.
+   Läuft ein Fenster ohne bekanntes Ende, entsteht die Folgeausgabe ab 120 Tagen vor ihrem geschätzten Start.
 7. **Vorschläge:** unbekannte europäische Läufe der Übersichten landen in `suggestions.json`; Aufnahme nur nach Zustimmung.
 
 Höchstens ein Abruf je Seite und Tag, generischer User-Agent ohne Kontaktdaten, 25 s Timeout. Fällt eine Quelle aus, laufen
@@ -67,7 +71,8 @@ oder Repo und sind im Export nur nach ausdrücklicher Auswahl enthalten.
 | Öffnung | 7 Tage, 1 Tag, 15 Minuten vorher |
 | Fristende, nächste Preisstufe | 3 Tage, 1 Tag vorher |
 | Neuer oder geänderter Termin | sofort |
-| Nach „beworben“: Auslosung, Zahlungsfrist | am Tag der Auslosung; 3 Tage und 1 Tag vor Zahlungsfrist |
+| Nach „beworben“: Auslosung | am Tag der Auslosung; liegt sie bis 9:00 Uhr deutscher Zeit, am Vortag („Auslosung morgen früh“) |
+| Nach „beworben“ oder „Platz“: Zahlungsfrist | 3 Tage, 1 Tag vorher |
 
 - Bei Datum ohne Uhrzeit kommt der Reminder um 9:00 Uhr Europe/Berlin; statt der 15-Minuten-Meldung kommt einer um 7:00 Uhr am Öffnungstag.
 - Geschätzte Termine erzeugen nur den 7-Tage-Reminder mit dem Wort „voraussichtlich“.

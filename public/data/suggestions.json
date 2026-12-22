@@ -1,0 +1,643 @@
+[
+ {
+  "raceId": null,
+  "name": "Belgrad Halbmarathon",
+  "url": "https://bgdmarathon.org/?lang=en",
+  "raceDay": "2027-04-17",
+  "distance": "HM",
+  "source": "https://www.laufmix.de/lotterie-kalender/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-06-04",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-03-31",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Riga Halbmarathon",
+  "url": "https://rimirigamarathon.com/en/registration/",
+  "raceDay": "2027-05-16",
+  "distance": "HM",
+  "source": "https://www.laufmix.de/lotterie-kalender/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-06-16",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-05-15",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Stockholm Halbmarathon",
+  "url": "https://stockholmhalfmarathon.se/en/",
+  "raceDay": "2027-08-21",
+  "distance": "HM",
+  "source": "https://www.laufmix.de/lotterie-kalender/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-08-25",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2026-11-23",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Neapel Halbmarathon",
+  "url": "https://www.napolirunning.com/",
+  "raceDay": "2027-02-21",
+  "distance": "HM",
+  "source": "https://www.laufmix.de/lotterie-kalender/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Warschau Halbmarathon",
+  "url": "https://polmaratonwarszawski.com/en",
+  "raceDay": "2027-03-14",
+  "distance": "HM",
+  "source": "https://www.laufmix.de/lotterie-kalender/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-11-16",
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://www.laufmix.de/lotterie-kalender/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Manchester Marathon",
+  "url": "https://www.manchestermarathon.co.uk",
+  "raceDay": "2027-04-18",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-04-21",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Brighton Marathon",
+  "url": "https://www.londonmarathonevents.co.uk/brighton-marathon-weekend/enter-2027-now",
+  "raceDay": "2027-04-04",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Edinburgh Marathon",
+  "url": "https://www.edinburghmarathon.com/marathon",
+  "raceDay": "2027-05-30",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Leeds Marathon",
+  "url": "https://www.runforall.com/events/marathon/leeds-marathon/",
+  "raceDay": "2027-05-09",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Loch Ness Marathon",
+  "url": "https://lochnessmarathon.com/event/loch-ness-marathon/",
+  "raceDay": "2027-09-26",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-09-27",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Newport Wales Marathon",
+  "url": "https://newportwalesmarathon.co.uk/register-marathon/",
+  "raceDay": "2027-04-18",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-03-21",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Belfast City Marathon",
+  "url": "https://eventmaster.ie/event/32wxfx4tZW",
+  "raceDay": "2027-05-02",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Blackpool Marathon",
+  "url": "https://www.cognitoforms.com/FyldeCoastRunners/BlackpoolFestivalOfRunning2027",
+  "raceDay": "2027-04-25",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Great Welsh Marathon",
+  "url": "https://www.greatwelshmarathon.co.uk/",
+  "raceDay": "2027-10-17",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Milton Keynes Marathon",
+  "url": "https://mkmarathon.eventrac.co.uk/e/mk-marathon-weekend-10010",
+  "raceDay": "2027-05-03",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-05-04",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Newcastle-Gateshead Marathon",
+  "url": "https://www.runthrough.co.uk/event/newcastle-gateshead-marathon-half-marathon-10k-may-2027",
+  "raceDay": "2027-05-02",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-04-04",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Shakespeare Marathon",
+  "url": "https://www.shakespearemarathon.org.uk/",
+  "raceDay": "2027-04-25",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Snowdonia Marathon Eryri",
+  "url": "https://www.marathoneryri.com/enter-the-race",
+  "raceDay": "2027-10-30",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "lottery",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "soldOut": {
+    "value": true,
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Southampton Marathon",
+  "url": "https://www.southamptonmarathon.co.uk/2027-sign-up",
+  "raceDay": "2027-04-11",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-07-11",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "White Peak Marathon",
+  "url": "https://www.matlockac.org.uk/race/white-peak-marathon/",
+  "raceDay": "2027-05-15",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {}
+ },
+ {
+  "raceId": null,
+  "name": "Three Forts Marathon",
+  "url": "https://www.threefortschallenge.org.uk/contents/425-event-details",
+  "raceDay": "2027-05-02",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-05-03",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Steyning Stinger Marathon",
+  "url": "https://register.enthuse.com/ps/event/SteyningStinger2027",
+  "raceDay": "2027-03-14",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-03-12T12:00:00+00:00",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Sussex Coastal Marathon",
+  "url": "https://www.endurancelife.com/sussex",
+  "raceDay": "2027-03-06",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Worcester Marathon",
+  "url": "https://www.tempoevents.co.uk/events/worcester-marathon-and-half-marathon-10k/",
+  "raceDay": "2027-05-16",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Boston Marathon UK",
+  "url": "https://www.bostonmarathon.co.uk/information-for-runners",
+  "raceDay": "2027-04-11",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-04-08",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Lakeland Trails Coniston Marathon",
+  "url": "https://entries.lakelandtrails.org/events/marathon-1-2-mini-10k/",
+  "raceDay": "2027-06-06",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {}
+ },
+ {
+  "raceId": null,
+  "name": "Guernsey Marathon",
+  "url": "https://dashboard.race-nation.co.uk/register/guernsey-marathon/sure-guernsey-marathon-2027",
+  "raceDay": "2027-04-18",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "opens": {
+    "value": "2026-07-01",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Halstead & Essex Marathon",
+  "url": "https://halsteadroadrunners.eventrac.co.uk/e/halstead-and-essex-marathon-12398",
+  "raceDay": "2027-05-09",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   },
+   "closes": {
+    "value": "2027-05-02",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Kent Spring Marathon",
+  "url": "https://www.nice-work.org.uk/e/kent-spring-marathon-and-half-marathon-9124",
+  "raceDay": "2027-04-18",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Meadows Marathon",
+  "url": "https://meadowsmarathon.org.uk/signup",
+  "raceDay": "2027-03-07",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {}
+ },
+ {
+  "raceId": null,
+  "name": "Norfolk Marathon",
+  "url": "https://epicnorfolk.com/the-norfolk-marathon-and-half-marathon/",
+  "raceDay": "2027-11-21",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ },
+ {
+  "raceId": null,
+  "name": "Endurancelife Pembrokeshire Marathon",
+  "url": "https://www.endurancelife.com/pembrokeshire",
+  "raceDay": "2027-04-24",
+  "distance": "M",
+  "source": "https://rundida.com/marathon/entry-calendar/",
+  "patch": {
+   "mode": {
+    "value": "first-come",
+    "source": "https://rundida.com/marathon/entry-calendar/",
+    "level": "third-party",
+    "checkedAt": "2026-12-22T15:30:04.564Z"
+   }
+  }
+ }
+]
