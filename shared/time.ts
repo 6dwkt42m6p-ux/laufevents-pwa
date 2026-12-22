@@ -15,6 +15,14 @@ export function zoned(day: string, hour: number, tz: string): Date {
   const first = local - offsetMs(new Date(local), tz)
   return new Date(local - offsetMs(new Date(first), tz))
 }
+/** Ortszeit in tz als ISO-Text mit deren Offset (nie 'Z'): die ersten 10 Zeichen bleiben das Ortsdatum. */
+export function localIso(day: string, hour: number, minute: number, tz: string): string {
+  const at = new Date(zoned(day, hour, tz).getTime() + minute * 60_000)
+  const total = Math.round(offsetMs(at, tz) / 60_000)
+  const two = (n: number) => String(n).padStart(2, '0')
+  const offset = `${total < 0 ? '-' : '+'}${two(Math.floor(Math.abs(total) / 60))}:${two(Math.abs(total) % 60)}`
+  return `${day}T${two(hour)}:${two(minute)}:00${offset}`
+}
 export const dayIn = (w: When, tz: string) =>
   isDateOnly(w) ? w : new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(w))
 export const startOf = (w: When, tz: string) => isDateOnly(w) ? zoned(w, 0, tz) : new Date(w)

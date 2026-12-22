@@ -52,6 +52,21 @@ describe('phase', () => {
   test('nur closes in der Zukunft: offen', () => {
     expect(phase(edition({ closes: fact('2027-02-24') }), race, at('2027-02-10T00:00:00Z'))).toBe('open')
   })
+  test('geschätztes Fenster: nie open oder drawing, davor upcoming, danach unknown', () => {
+    const est = <T>(value: T): Fact<T> => ({ ...fact(value), level: 'estimated' })
+    const e = edition({
+      mode: est('lottery' as const), opens: est('2027-02-01'), closes: est('2027-02-24'), draw: est('2027-03-10'),
+      raceDay: est('2027-09-26'),
+    })
+    expect(phase(e, race, at('2027-01-15T00:00:00Z'))).toBe('upcoming')
+    for (const now of ['2027-02-10', '2027-03-01', '2027-04-01']) {
+      expect(phase(e, race, at(`${now}T00:00:00Z`))).toBe('unknown')
+    }
+    expect(phase(edition({ closes: est('2027-02-24') }), race, at('2027-02-10T00:00:00Z'))).toBe('unknown')
+    expect(phase(edition({ opens: est('2027-02-01') }), race, at('2027-02-10T00:00:00Z'))).toBe('unknown')
+    const mixed = edition({ opens: fact('2027-02-01'), closes: est('2027-02-24') })
+    expect(phase(mixed, race, at('2027-02-10T00:00:00Z'))).toBe('unknown')
+  })
   test('Zeitzone des Laufs zählt', () => {
     const ny = { ...race, tz: 'America/New_York' }
     expect(phase(edition({ closes: fact('2027-02-24') }), ny, at('2027-02-25T04:59:00Z'))).toBe('open')

@@ -9,12 +9,15 @@ const raceDayReached = (e: Edition, race: Race, now: Date) =>
 /**
  * Anmeldestand einer Ausgabe. Reihenfolge: ab Lauftag 'closed', dann 'sold-out', dann das Fenster.
  * Ohne closes gilt die Anmeldung nach opens als offen, außer die Auslosung ist schon vorbei.
+ * Ein geschätztes opens oder closes ergibt nur 'upcoming' (vor opens) oder 'unknown'.
  */
 export function phase(e: Edition, race: Race, now: Date): Phase {
   if (raceDayReached(e, race, now)) return 'closed'
   if (e.soldOut?.value) return 'sold-out'
   if (!e.opens && !e.closes) return 'unknown'
   if (e.opens && now < startOf(e.opens.value, race.tz)) return 'upcoming'
+  // Eine Schätzung darf nicht wie eine offene Anmeldung oder laufende Auslosung aussehen.
+  if (e.opens?.level === 'estimated' || e.closes?.level === 'estimated') return 'unknown'
   const drawPending = e.draw && now < endOf(e.draw.value, race.tz)
   if (e.closes) {
     if (now < endOf(e.closes.value, race.tz)) return 'open'
