@@ -1,12 +1,14 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { run } from '../../collector/main'
 import { LAUFMIX_URL } from '../../collector/sources/laufmix'
 import { RUNDIDA_URL } from '../../collector/sources/rundida'
 import type { EventsFile } from '../../shared/types'
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/${name}.html`, import.meta.url), 'utf8')
+// Sonst erscheinen die ::warning::-Zeilen der Testdaten als echte Hinweise im Actions-Lauf.
+beforeEach(() => void vi.spyOn(console, 'log').mockImplementation(() => {}))
 const NOW = new Date('2026-12-22T04:17:00Z')
 
 async function collect(fetchText: (url: string) => Promise<string>, previous: EventsFile | null = null) {
