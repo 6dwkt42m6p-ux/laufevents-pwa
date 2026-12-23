@@ -26,6 +26,13 @@ export const formatDay = (day: string, level?: Level) =>
 /** Nur das Datum (deutsche Zeit), für knappe Zeilen. */
 export const shortDay = (when: When, level?: Level) => estimatePrefix(level) + germanDay(dayIn(when, HOME))
 
+const part = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat('de-DE', { timeZone: 'UTC', ...options })
+  return (day: string) => format.format(new Date(`${day}T00:00:00Z`))
+}
+export const monthShort = part({ month: 'short' })
+export const monthYear = part({ month: 'long', year: 'numeric' })
+
 export function phaseLabel(phase: Phase, edition?: Edition): string {
   if (phase === 'upcoming' && edition?.opens?.level === 'estimated') return 'öffnet voraussichtlich'
   if (phase === 'unknown') {
@@ -99,9 +106,9 @@ export function feeSummary(tiers: FeeTier[], tz: string, now: Date): string | nu
   return `${text} · ab ${germanDay(from)}: ${formatAmount(next)}`
 }
 
-/** Eine Zeile für „aktuelle Ausgabe zu, nächste nur geschätzt“. */
-export function followUpText(current: Edition, state: Phase, next: Edition, now: Date): string {
-  const head = `${current.year} ${state === 'sold-out' ? 'ausverkauft' : 'geschlossen'} · ${next.year}: `
+/** Eine Zeile zur geschätzten Folgeausgabe; dass die aktuelle zu ist, sagt schon der Status-Chip. */
+export function followUpText(next: Edition, now: Date): string {
+  const head = `${next.year}: `
   const word = next.mode?.value === 'lottery' ? 'Bewerbung' : 'Anmeldung'
   const today = dayIn(now.toISOString(), HOME)
   const ahead = (when?: When) => when !== undefined && dayIn(when, HOME) > today

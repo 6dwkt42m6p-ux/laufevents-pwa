@@ -2,32 +2,31 @@ import { nextMoment, phase } from '../../shared/status'
 import { isDateOnly } from '../../shared/time'
 import type { Alternative, Edition, Fact, Race, WhenField } from '../../shared/types'
 import { ProfileCopyList } from '../components/CopyField'
-import LevelBadge from '../components/LevelBadge'
+import CourseCard from '../components/CourseCard'
+import DateBlock from '../components/DateBlock'
+import ExternalLink from '../components/ExternalLink'
 import PhaseChip from '../components/PhaseChip'
+import Silhouette from '../components/Silhouette'
 import StarButton from '../components/StarButton'
 import type { AppData } from '../lib/appdata'
 import { listEditions, raceConflicts } from '../lib/data'
 import {
   FIELD_LABEL, MODE_LABEL, conflictText, countdown, countryName, distanceLabel, formatAmount, formatDay, formatWhen, isExpired,
-  safeUrl, shortDay,
+  levelLabel, shortDay,
 } from '../lib/format'
 
-const STATUS = [[undefined, 'Kein Status'], ['applied', 'Beworben'], ['accepted', 'Platz'], ['rejected', 'Absage']] as const
+const STATUS = [[undefined, 'Keiner'], ['applied', 'Beworben'], ['accepted', 'Platz'], ['rejected', 'Absage']] as const
 const ALTERNATIVE: Record<Alternative['kind'], string> = {
   charity: 'Spendenstartplatz', travel: 'Reiseveranstalter', waitlist: 'Warteliste', qualifying: 'Qualifikation', resale: 'Startplatzbörse',
 }
 
-function ExternalLink({ url, className, children }: { url?: string; className?: string; children: string }) {
-  const href = safeUrl(url)
-  return href ? <a className={className} href={href} target="_blank" rel="noopener">{children}</a> : null
-}
-
+/** Verlässlichkeit und Quelle in einem Link. */
 function Provenance({ fact, review }: { fact: Fact<unknown>; review?: boolean }) {
+  const label = levelLabel(fact, review)
   return (
-    <span className="provenance">
-      <LevelBadge fact={fact} review={review} sources />
-      <ExternalLink url={fact.source}>Quelle</ExternalLink>
-    </span>
+    <ExternalLink url={fact.source} className={`provenance${label === 'prüfen' ? ' provenance-review' : ''}`}>
+      <span className="sr-only">Quelle: </span>{label === 'ca.' ? 'geschätzt' : label} ↗
+    </ExternalLink>
   )
 }
 
@@ -39,8 +38,10 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
   const { raceDay, mode, fees } = edition
   return (
     <section className="card">
-      <h2>Ausgabe {edition.year}</h2>
-      <PhaseChip phase={phase(edition, race, now)} edition={edition} />
+      <div className="card-head">
+        <h2>Ausgabe {edition.year}</h2>
+        <PhaseChip phase={phase(edition, race, now)} edition={edition} />
+      </div>
       {raceConflicts(file, user, edition).map((c) => <p key={c.name} className="warning">⚠ {conflictText(c)}</p>)}
       <dl className="facts">
         {raceDay && (
@@ -76,7 +77,7 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
               {fees.value.map((tier, i) => {
                 const expired = isExpired(tier, race.tz, now)
                 return (
-                  <span key={i} className={expired ? 'expired' : undefined}>
+                  <span key={i} className={expired ? 'tier expired' : 'tier'}>
                     {formatAmount(tier)}
                     {tier.until && ` bis ${isDateOnly(tier.until) ? shortDay(tier.until) : formatWhen(tier.until)}`}
                     {tier.note && ` · ${tier.note}`}
@@ -89,6 +90,7 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
           </div>
         )}
       </dl>
+      <p className="fineprint" aria-hidden="true">Mein Status</p>
       <div className="segmented" role="group" aria-label={`Mein Status ${edition.year}`}>
         {STATUS.map(([status, label]) => (
           <button key={label} type="button" aria-pressed={user.status[edition.id] === status}
@@ -109,20 +111,29 @@ export default function RaceDetail({ raceId, data, back }: { raceId: string; dat
 
   const editions = listEditions(file.editions, race, now)
   const isHidden = hidden.includes(race.id)
+  const [current, ...later] = editions
+  const raceDay = current?.raceDay
 
   return (
     <>
       {backLink}
-      <div className="card-head">
-        <h1>{race.name}</h1>
+      <header className="card race hero">
+        <DateBlock fact={raceDay} review={current?.needsReview?.includes('raceDay')} />
+        <div className="race-body">
+          <h1>{race.name}</h1>
+          <p className="muted">{race.city}, {countryName(race.country)} · {distanceLabel(race.distance)}</p>
+          {raceDay && <p>Start {raceDay.level === 'estimated' && 'ca. '}<strong>{countdown(raceDay.value, now)}</strong></p>}
+        </div>
         <StarButton name={race.name} active={user.favorites.includes(race.id)} onToggle={() => toggleFavorite(race.id)} />
-      </div>
-      <p className="muted">{race.city}, {countryName(race.country)} · {distanceLabel(race.distance)}</p>
+        <Silhouette raceId={race.id} />
+      </header>
       {editions.length === 0 && <PhaseChip phase="unknown" />}
       {!editions.some((e) => e.opens) && (
         <p className="muted">Für diesen Lauf gibt es keine Erinnerung an den Anmeldestart: Er ist weder bekannt noch schätzbar.</p>
       )}
-      {editions.map((e) => <EditionCard key={e.id} race={race} edition={e} data={data} />)}
+      {current && <EditionCard race={race} edition={current} data={data} />}
+      <CourseCard race={race} />
+      {later.map((e) => <EditionCard key={e.id} race={race} edition={e} data={data} />)}
 
       <section className="card">
         <h2>Anmeldehilfe</h2>

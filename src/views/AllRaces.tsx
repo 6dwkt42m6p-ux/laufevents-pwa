@@ -1,18 +1,19 @@
 import { phase } from '../../shared/status'
-import CompactCard from '../components/CompactCard'
+import RaceCard from '../components/RaceCard'
 import type { AppData } from '../lib/appdata'
 import { cardEditions } from '../lib/data'
-import { PHASE_LABEL, countryName, distanceLabel } from '../lib/format'
+import { PHASE_LABEL, countryName, monthYear } from '../lib/format'
 
 export interface Filters { distance: string; country: string; month: string; status: string; showHidden: boolean }
 
+const DISTANCES = [['', 'Alle'], ['HM', 'Halbmarathon'], ['M', 'Marathon']] as const
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 
 interface Props { data: AppData; filters: Filters; onFilter: (f: Filters) => void }
 
 export default function AllRaces({ data, filters, onFilter }: Props) {
   const { file, hidden, now } = data
-  const select = (key: 'distance' | 'country' | 'month' | 'status', label: string, options: [string, string][]) => (
+  const select = (key: 'country' | 'month' | 'status', label: string, options: [string, string][]) => (
     <label className="field">
       {label}
       <select value={filters[key]} onChange={(e) => onFilter({ ...filters, [key]: e.target.value })}>
@@ -34,15 +35,33 @@ export default function AllRaces({ data, filters, onFilter }: Props) {
       (!filters.status || (edition ? phase(edition, race, now) : 'unknown') === filters.status))
     .sort((a, b) => (a.edition?.raceDay?.value ?? '9').localeCompare(b.edition?.raceDay?.value ?? '9'))
 
+  const months = new Map<string, typeof entries>()
+  for (const entry of entries) {
+    const day = entry.edition?.raceDay?.value
+    const title = day ? monthYear(day) : 'Termin offen'
+    months.set(title, [...(months.get(title) ?? []), entry])
+  }
+  const active = [filters.country, filters.month, filters.status].filter(Boolean).length
+
   return (
     <>
       <h1>Alle Läufe</h1>
-      <div className="filters">
-        {select('distance', 'Distanz', ['HM', 'M'].map((d) => [d, distanceLabel(d)]))}
-        {select('country', 'Land', countries)}
-        {select('month', 'Monat', MONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]))}
-        {select('status', 'Status', Object.entries(PHASE_LABEL))}
+      <div className="segmented segmented-3" role="group" aria-label="Distanz">
+        {DISTANCES.map(([value, label]) => (
+          <button key={label} type="button" aria-pressed={filters.distance === value}
+            onClick={() => onFilter({ ...filters, distance: value })}>
+            {label}
+          </button>
+        ))}
       </div>
+      <details className="more">
+        <summary>Land, Monat, Status{active > 0 && ` (${active} aktiv)`}</summary>
+        <div className="filters">
+          {select('country', 'Land', countries)}
+          {select('month', 'Monat', MONTHS.map((m, i) => [String(i + 1).padStart(2, '0'), m]))}
+          {select('status', 'Status', Object.entries(PHASE_LABEL))}
+        </div>
+      </details>
       {hidden.length > 0 && (
         <label className="check">
           <input type="checkbox" checked={filters.showHidden}
@@ -51,7 +70,12 @@ export default function AllRaces({ data, filters, onFilter }: Props) {
         </label>
       )}
       {entries.length === 0 && <p className="muted">Kein Lauf passt zu diesem Filter.</p>}
-      {entries.map((e) => <CompactCard key={e.race.id} {...e} data={data} />)}
+      {[...months].map(([title, list]) => (
+        <section key={title}>
+          <h2>{title}</h2>
+          {list.map((e) => <RaceCard key={e.race.id} {...e} data={data} />)}
+        </section>
+      ))}
     </>
   )
 }
