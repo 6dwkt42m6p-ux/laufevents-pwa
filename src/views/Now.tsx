@@ -17,7 +17,7 @@ export default function Now({ data }: { data: AppData }) {
         <section key={key}>
           <h2>{title}</h2>
           {groups[key].length === 0 && <p className="muted">{empty}</p>}
-          {groups[key].map((e) => <RaceCard key={e.edition.id} race={e.race} edition={e.edition} data={data} />)}
+          {groups[key].map((e) => <RaceCard key={e.edition.id} race={e.race} edition={e.edition} data={data} showPhase={false} />)}
         </section>
       ))}
     </>

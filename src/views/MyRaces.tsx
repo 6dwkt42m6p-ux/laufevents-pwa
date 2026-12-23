@@ -1,4 +1,3 @@
-import CompactCard from '../components/CompactCard'
 import RaceCard from '../components/RaceCard'
 import type { AppData } from '../lib/appdata'
 import { cardEditions, momentTime } from '../lib/data'
@@ -41,7 +40,7 @@ export default function MyRaces({ data }: { data: AppData }) {
       <h2>Favoriten</h2>
       {favorites.length === 0 && <p className="muted">Noch keine Favoriten. Tippe bei einem Lauf auf den Stern.</p>}
       {favorites.map((e) => (
-        <CompactCard key={e.race.id} race={e.race} edition={e.edition} followUp={e.followUp} data={data} />
+        <RaceCard key={e.race.id} race={e.race} edition={e.edition} followUp={e.followUp} data={data} />
       ))}
     </>
   )

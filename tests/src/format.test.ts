@@ -67,14 +67,13 @@ describe('format', () => {
     expect(phaseLabel('unknown')).toBe('Termin noch nicht bekannt')
   })
   it('fasst geschlossene und geschätzte Ausgabe knapp zusammen', () => {
-    const current = { id: 'a-2027', raceId: 'a', year: 2027 }
     const next = { id: 'a-2028', raceId: 'a', year: 2028 }
     const lottery = fact('lottery' as const, 'estimated')
-    expect(followUpText(current, 'closed', { ...next, mode: lottery, opens: fact('2027-04-01', 'estimated') }, now))
-      .toBe('2027 geschlossen · 2028: Bewerbung ca. ab 01.04.2027 (ca. in 100 Tagen)')
-    expect(followUpText(current, 'sold-out', { ...next, closes: fact('2027-01-01', 'estimated') }, now))
-      .toBe('2027 ausverkauft · 2028: Anmeldung ca. bis 01.01.2027 (ca. in 10 Tagen)')
-    expect(followUpText(current, 'closed', next, now)).toBe('2027 geschlossen · 2028: Termin noch nicht bekannt')
+    expect(followUpText({ ...next, mode: lottery, opens: fact('2027-04-01', 'estimated') }, now))
+      .toBe('2028: Bewerbung ca. ab 01.04.2027 (ca. in 100 Tagen)')
+    expect(followUpText({ ...next, closes: fact('2027-01-01', 'estimated') }, now))
+      .toBe('2028: Anmeldung ca. bis 01.01.2027 (ca. in 10 Tagen)')
+    expect(followUpText(next, now)).toBe('2028: Termin noch nicht bekannt')
   })
   it('lässt nur https-Links durch', () => {
     expect(safeUrl('https://example.org/a')).toBe('https://example.org/a')
