@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T11:38:20.037Z",
+ "generatedAt": "2026-12-25T11:37:30.968Z",
  "races": [
   {
    "id": "berlin-marathon",
@@ -630,13 +630,13 @@
     "value": "2028-10-29",
     "source": "https://www.tcsamsterdammarathon.nl/en/race-week/program",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-12-18",
     "source": "https://www.tcsamsterdammarathon.nl/en/registration-starts-on-saturday-december-19",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -653,7 +653,7 @@
     "value": "first-come",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2026-12-19T10:00:00+01:00",
@@ -693,19 +693,19 @@
     "value": "2026-04-02",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-05-28",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-06-16",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -716,7 +716,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -727,31 +727,31 @@
     "value": "2028-04-02",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-04-01",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-05-27",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-06-15",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -774,19 +774,19 @@
     "value": "2026-10-01",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-11-12",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-12-03",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -808,31 +808,31 @@
     "value": "2028-09-24",
     "source": "https://www.generali-berlin-marathon.com/en/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-30",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-11-11",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-12-02",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.generali-berlin-marathon.com/en/registration/run",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -872,7 +872,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -883,25 +883,25 @@
     "value": "2028-04-17",
     "source": "https://www.baa.org/races/boston-marathon/qualify/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-13",
     "source": "https://www.baa.org/races/boston-marathon/qualify/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-17",
     "source": "https://www.baa.org/races/boston-marathon/qualify/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "qualification",
     "source": "https://www.baa.org/races/boston-marathon/qualify/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -924,7 +924,7 @@
     "value": "2026-10-01",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-10-18",
@@ -948,7 +948,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -959,31 +959,31 @@
     "value": "2028-10-01",
     "source": "https://www.cardiffhalfmarathon.co.uk/take-part/register/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-30",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-10-17",
     "source": "https://www.cardiffhalfmarathon.co.uk/take-part/register/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-10-21",
     "source": "https://www.cardiffhalfmarathon.co.uk/take-part/register/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.cardiffhalfmarathon.co.uk/take-part/register/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1006,7 +1006,7 @@
     "value": "2026-10-08T08:00:00-05:00",
     "source": "https://rundida.com/marathon/entry-calendar/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-10-29T14:00:00-05:00",
@@ -1046,31 +1046,31 @@
     "value": "2028-10-08",
     "source": "https://www.chicagomarathon.com/apply/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-10-07",
     "source": "https://rundida.com/marathon/entry-calendar/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-10-28",
     "source": "https://www.chicagomarathon.com/apply/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-12-07",
     "source": "https://www.chicagomarathon.com/apply/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.chicagomarathon.com/apply/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1146,13 +1146,13 @@
     "value": "2026-11-19",
     "source": "https://www.halb-marathon.hamburg/teilnahmeinfos/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-08",
     "source": "https://www.halb-marathon.hamburg/teilnahmeinfos/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -1225,19 +1225,19 @@
     "value": "2028-04-23",
     "source": "https://haspa-marathon-hamburg.de/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-04-28",
     "source": "https://haspa-marathon-hamburg.de/staffelstartplaetze-fuer-2027-in-rekordzeit-vergriffen/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "first-come",
     "source": "https://haspa-marathon-hamburg.de/nur-noch-1-000-startplaetze-fuer-den-marathon/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1248,31 +1248,31 @@
     "value": "2027-05-23",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2026-06-10",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-06-24",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-06-26",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1283,31 +1283,31 @@
     "value": "2028-05-21",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-06-09",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-06-23",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-06-25",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1347,19 +1347,19 @@
     "value": "2028-10-01",
     "source": "https://generali-koeln-marathon.de/wettbewerbe/halbmarathon/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-11-24",
     "source": "https://generali-koeln-marathon.de/save-the-date-anmeldestart-fuer-den-generali-koeln-marathon-am-25-november/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "first-come",
     "source": "https://generali-koeln-marathon.de/wettbewerbe/halbmarathon/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1458,31 +1458,31 @@
     "value": "2028-09-17",
     "source": "https://cphhalf.dk/en/lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-15",
     "source": "https://cphhalf.dk/en/lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-29",
     "source": "https://cphhalf.dk/en/lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-10-04",
     "source": "https://cphhalf.dk/en/lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://cphhalf.dk/en/lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1523,7 +1523,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1534,25 +1534,25 @@
     "value": "2028-05-07",
     "source": "https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-05-12",
     "source": "https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-06-02",
     "source": "https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://copenhagenmarathon.dk/en/entries-for-copenhagen-marathon-2027-will-be-allocated-through-a-lottery/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1563,25 +1563,25 @@
     "value": "2027-03-07",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2026-04-23",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-05-19",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1592,25 +1592,25 @@
     "value": "2028-03-05",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-04-22",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-05-18",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1633,13 +1633,13 @@
     "value": "2026-04-24",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-05-01",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-07-09",
@@ -1675,31 +1675,31 @@
     "value": "2028-04-22",
     "source": "https://www.londonmarathonevents.co.uk/london-marathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-04-23",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-04-30",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-07-08",
     "source": "https://www.londonmarathonevents.co.uk/ballot",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.londonmarathonevents.co.uk/ballot",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1710,31 +1710,31 @@
     "value": "2027-11-07",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-02-03",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-02-24",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-03-03",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1751,25 +1751,25 @@
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2026-09-08",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-09-30",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-10-01",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -1780,7 +1780,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1791,31 +1791,31 @@
     "value": "2028-04-02",
     "source": "https://www.asicsmarathondeparis.com/en",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-07",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-29",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-09-30",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1838,7 +1838,7 @@
     "value": "2026-07-21",
     "source": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-08-11T23:59:00+02:00",
@@ -1861,31 +1861,31 @@
     "value": "2028-04-01",
     "source": "https://www.runczech.com/en/events/generali-prague-half-marathon-2027-2",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-07-20",
     "source": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-08-10",
     "source": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-08-20",
     "source": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -1948,31 +1948,31 @@
     "value": "2028-08-27",
     "source": "https://www.tcssydneymarathon.com/sign-up",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-09-28",
     "source": "https://www.tcssydneymarathon.com/sign-up",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-10-18",
     "source": "https://www.tcssydneymarathon.com/sign-up",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-11-02",
     "source": "https://www.tcssydneymarathon.com/sign-up",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.tcssydneymarathon.com/sign-up",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2024,7 +2024,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2035,31 +2035,31 @@
     "value": "2028-03-05",
     "source": "https://www.marathon.tokyo/en/participants/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-08-13",
     "source": "https://www.marathon.tokyo/en/participants/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-08-27",
     "source": "https://www.marathon.tokyo/en/participants/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-09-17",
     "source": "https://www.marathon.tokyo/en/participants/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.marathon.tokyo/en/participants/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2082,13 +2082,13 @@
     "value": "2026-11-10T11:00:00+01:00",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-11-16T10:59:00+01:00",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2026-11-17",
@@ -2111,7 +2111,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2122,31 +2122,31 @@
     "value": "2028-10-22",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-11-09",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-11-15",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-11-16",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2169,25 +2169,25 @@
     "value": "2026-12-15T11:00:00+01:00",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2026-12-21T10:59:00+01:00",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2027-01-12",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "paymentDue": {
     "value": "2027-01-20T10:59:00+01:00",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -2198,7 +2198,7 @@
     ],
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2209,31 +2209,31 @@
     "value": "2028-12-03",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-12-14",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-12-20",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "draw": {
     "value": "2028-01-11",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "lottery",
     "source": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2256,7 +2256,7 @@
     "value": "2026-09-02",
     "source": "https://www.vienna-marathon.com/?go=halfmarathon",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -2273,7 +2273,7 @@
     "value": true,
     "source": "https://www.laufmix.de/lotterie-kalender/",
     "level": "third-party",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2284,19 +2284,19 @@
     "value": "2028-04-16",
     "source": "https://www.vienna-marathon.com/?go=halfmarathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-01",
     "source": "https://www.vienna-marathon.com/?go=halfmarathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "first-come",
     "source": "https://www.vienna-marathon.com/?go=halfmarathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   },
   {
@@ -2325,7 +2325,7 @@
     "value": "2026-09-20",
     "source": "https://www.vienna-marathon.com/?go=marathon",
     "level": "official",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "fees": {
     "value": [
@@ -2347,25 +2347,25 @@
     "value": "2028-04-16",
     "source": "https://www.vienna-marathon.com/?go=marathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "opens": {
     "value": "2027-04-18",
     "source": "https://www.vienna-marathon.com/?go=news&newsid=4487",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "closes": {
     "value": "2027-09-19",
     "source": "https://www.vienna-marathon.com/?go=marathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    },
    "mode": {
     "value": "first-come",
     "source": "https://www.vienna-marathon.com/?go=marathon",
     "level": "estimated",
-    "checkedAt": "2026-12-24T11:38:20.037Z"
+    "checkedAt": "2026-12-25T11:37:30.968Z"
    }
   }
  ],
@@ -2374,61 +2374,61 @@
    "id": "laufmix",
    "url": "https://www.laufmix.de/lotterie-kalender/",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "rundida",
    "url": "https://rundida.com/marathon/entry-calendar/",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-valencia-marathon",
    "url": "https://www.valenciaciudaddelrunning.com/en/marathon/registration-info/",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-valencia-halbmarathon",
    "url": "https://www.valenciaciudaddelrunning.com/en/half/valencia-half-marathon-registration-info/",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-berlin-marathon",
    "url": "https://www.generali-berlin-marathon.com/en/registration/run",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-berlin-halbmarathon",
    "url": "https://www.generali-berliner-halbmarathon.de/en/registration/registration-information",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-hamburg-halbmarathon",
    "url": "https://www.halb-marathon.hamburg/teilnahmeinfos/",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-prag-halbmarathon",
    "url": "https://www.runczech.com/en/ballot-rules-generali-prague-half-marathon-2027",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-wien-marathon",
    "url": "https://www.vienna-marathon.com/?go=marathon",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   },
   {
    "id": "official-wien-halbmarathon",
    "url": "https://www.vienna-marathon.com/?go=halfmarathon",
    "ok": true,
-   "checkedAt": "2026-12-24T11:38:20.037Z"
+   "checkedAt": "2026-12-25T11:37:30.968Z"
   }
  ]
 }
