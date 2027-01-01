@@ -26,17 +26,19 @@ class NetworkError extends Error {}
 
 export const isPairingCode = (code: string) => /^[A-Za-z0-9_-]+$/.test(code)
 
-// Nacheinander, damit nie ein verspätetes PUT hinter einem DELETE ankommt.
-let chain: Promise<unknown> = Promise.resolve()
-/** offline: Text bei Netzfehlern; local: Text, wenn es am Gerät scheitert. */
-export function serial(
-  task: () => Promise<string>, offline = OFFLINE,
-  local = 'Die Erinnerungen ließen sich auf diesem Gerät nicht abgleichen.',
-): Promise<string> {
-  const result = chain.then(task).catch((error) => (error instanceof NetworkError ? offline : local))
-  chain = result
-  return result
+/**
+ * Warteschlange: nacheinander, damit nie ein verspätetes PUT hinter einem DELETE ankommt.
+ * offline: Text bei Netzfehlern; local: Text, wenn es am Gerät scheitert.
+ */
+export function queue(defaultLocal: string) {
+  let chain: Promise<unknown> = Promise.resolve()
+  return (task: () => Promise<string>, offline = OFFLINE, local = defaultLocal): Promise<string> => {
+    const result = chain.then(task).catch((error) => (error instanceof NetworkError ? offline : local))
+    chain = result
+    return result
+  }
 }
+const serial = queue('Die Erinnerungen ließen sich auf diesem Gerät nicht abgleichen.')
 
 export async function call(method: string, path: string, body?: unknown) {
   const headers: Record<string, string> = { Authorization: `Bearer ${loadPairing()}` }

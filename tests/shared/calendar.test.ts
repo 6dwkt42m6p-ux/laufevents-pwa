@@ -26,6 +26,10 @@ test('Termine folgen dem Status', () => {
   expect(fields(build(edition, 'rejected'))).toEqual([])
   expect(fields(build({ ...edition, soldOut: fact(true) }))).toEqual(['raceDay'])
 })
+test('ohne Termine bleibt die Datei gültig', () => {
+  expect(build(edition, 'rejected')).toContain('BEGIN:VTIMEZONE')
+  expect(build(edition)).not.toContain('VTIMEZONE')
+})
 test('ohne Stern nur Ausgaben mit Status', () => {
   expect(fields(build(edition, undefined, []))).toEqual([])
   expect(fields(build(edition, 'accepted', []))).toEqual(['paymentDue', 'raceDay'])

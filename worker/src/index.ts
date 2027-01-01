@@ -80,7 +80,7 @@ async function calendarFile(pathname: string, env: Env, deps: Deps): Promise<Res
   }
   const file = await loadFile(env.EVENTS_URL, deps.fetch)
   // Nie ein leerer Kalender: der würde alle Termine auf dem Gerät löschen.
-  if (!file) return empty(503)
+  if (!file?.races.length || !file.editions.length) return empty(503)
   const field = single?.[2] ?? ''
   const text = user ? userCalendar(file, user, deps.now()) : isEventField(field) ? singleEvent(file, single![1], field) : null
   return text === null ? empty(404) : new Response(text, {

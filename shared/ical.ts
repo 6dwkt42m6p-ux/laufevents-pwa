@@ -49,6 +49,11 @@ export function buildCalendar(name: string, events: CalendarEvent[], stamp: stri
       'END:VEVENT',
     )
   }
+  // Ohne Termine braucht die Datei trotzdem einen Bestandteil (RFC 5545, 3.6).
+  if (!events.length) {
+    lines.push('BEGIN:VTIMEZONE', 'TZID:UTC', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0000',
+      'TZOFFSETTO:+0000', 'END:STANDARD', 'END:VTIMEZONE')
+  }
   lines.push('END:VCALENDAR')
   return `${lines.map(fold).join('\r\n')}\r\n`
 }

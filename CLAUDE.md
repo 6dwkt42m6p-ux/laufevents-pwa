@@ -46,6 +46,7 @@ tests/                  spiegelt shared/, collector/, worker/, src/
 ## Bekannte Grenzen
 - Ist `events.json` beim Cron-Lauf nicht erreichbar, gibt es in diesem Lauf keine Reminder (kein Zwischenspeicher). Ein
   Ausfall kann den 15-Minuten-Reminder verschlucken; Verspätetes wird bis 6 h nachgeholt, höchstens bis zum Termin.
+- Push und Kalender kennen je einen Stand: ein zweites Gerät überschreibt den des ersten. Nur auf einem Gerät einschalten.
 - Ein aus dem Katalog entfernter falscher Wert lebt über die bisherige `events.json` weiter: dort zusätzlich von Hand löschen
   (Ausnahme zur Regel oben) oder im Katalog durch den richtigen Wert ersetzen.
 

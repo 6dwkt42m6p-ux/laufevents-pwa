@@ -2,8 +2,11 @@
 import { isDateOnly, endOf } from '../../shared/time'
 import type { Edition, Race } from '../../shared/types'
 import type { EventField } from '../../shared/calendar'
-import { BAD_CODE, NO_CODE, RETRY, call, failure, isPairingCode, pushConfig, serial } from './push'
+import { BAD_CODE, NO_CODE, RETRY, call, failure, isPairingCode, pushConfig, queue } from './push'
 import { loadCalendarPath, loadPairing, loadUser, saveCalendarPath } from './storage'
+
+// Eigene Warteschlange: beim Verlassen der App soll die Anfrage nicht erst auf Push warten.
+const serial = queue('Der Kalender ließ sich nicht abgleichen.')
 
 /** Geheime Adresse des Abos, leer wenn ausgeschaltet. */
 export function calendarUrl(): string {

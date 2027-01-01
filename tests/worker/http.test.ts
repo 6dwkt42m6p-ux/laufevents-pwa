@@ -187,6 +187,8 @@ describe('Kalender', () => {
     const path = await enable()
     deps.fetch = vi.fn(async () => new Response('', { status: 500 }))
     expect((await get(path)).status).toBe(503)
+    deps.fetch = vi.fn(async () => Response.json({ ...fixture, races: [], editions: [] }))
+    expect((await get(path)).status).toBe(503)
   })
   it('lehnt kaputte Angaben ab', async () => {
     expect((await call('PUT', '/calendar', { body: '{' })).status).toBe(400)
