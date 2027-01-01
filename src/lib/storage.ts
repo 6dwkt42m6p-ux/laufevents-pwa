@@ -10,7 +10,7 @@ export const PROFILE_FIELDS: [keyof Profile, string][] = [
 
 const KEY = {
   user: 'laufevents.user', hidden: 'laufevents.hidden', profile: 'laufevents.profile', pairing: 'laufevents.pairing',
-  push: 'laufevents.push',
+  push: 'laufevents.push', calendar: 'laufevents.calendar', checked: 'laufevents.checked',
 }
 const STATUS: EntryStatus[] = ['applied', 'accepted', 'rejected']
 
@@ -56,6 +56,21 @@ export const loadPushState = (): PushState => {
   return state === 'on' || state === 'removing' ? state : 'off'
 }
 export const savePushState = (state: PushState) => write(KEY.push, state)
+
+/** Pfad des persönlichen Kalenders beim Dienst; leer = ausgeschaltet. */
+export const loadCalendarPath = () => {
+  const path = read(KEY.calendar)
+  return typeof path === 'string' ? path : ''
+}
+export const saveCalendarPath = (path: string) => write(KEY.calendar, path)
+
+const allChecked = () => {
+  const all = read(KEY.checked)
+  return isObject(all) ? all : {}
+}
+/** Abgehakte Punkte der Anmeldehilfe je Ausgabe. */
+export const loadChecked = (id: string) => strings(allChecked()[id])
+export const saveChecked = (id: string, items: string[]) => write(KEY.checked, { ...allChecked(), [id]: items })
 
 /** Sicherung als JSON. Anmeldedaten nur auf ausdrücklichen Wunsch, der Kopplungscode nie. */
 export function exportData(includeProfile: boolean): string {

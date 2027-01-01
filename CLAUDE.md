@@ -14,16 +14,16 @@ npm run profile   # Höhenprofile neu berechnen (rund 75 s; einzeln: npm run pro
 
 ## Struktur
 ```
-shared/                 Datenvertrag und reine Logik (Status, Schätzung, Konflikte, Reminder)
+shared/                 Datenvertrag und reine Logik (Status, Schätzung, Konflikte, Reminder; calendar.ts Kalender, ical.ts Format)
 collector/catalog.ts    Stammdaten und von Hand geprüfte offizielle Fakten
 collector/sources/      laufmix, Rundida, offizielle Regeln (official.ts)
 collector/merge.ts      Vorrang, Toleranzen, Plausibilität, Schätzung der Folgeausgabe
 collector/course-profile.ts  Höhenprofile (Streckendateien, Höhendienste), von Hand gestartet; Rechnung in profile.ts
 src/                    App
 src/data/               courses.ts (Streckentexte mit Quellen, von Hand), profiles.json (von `npm run profile`)
-worker/                 Push-Worker `laufevents-push` (Einrichtung: worker/README.md)
+worker/                 Worker `laufevents-push`: Push und persönlicher Kalender (Einrichtung, Schnittstelle: worker/README.md)
 public/data/            events.json, laufevents.ics, suggestions.json (vom Sammler, nicht von Hand ändern)
-.github/workflows/      collect.yml (täglich 04:17 UTC, ruft deploy.yml), deploy.yml
+.github/workflows/      collect.yml (geplant 20:17 und 04:17 UTC, startet oft Stunden später; ruft deploy.yml), deploy.yml
 tests/                  spiegelt shared/, collector/, worker/, src/
 ```
 
@@ -36,6 +36,9 @@ tests/                  spiegelt shared/, collector/, worker/, src/
 - Strecken: dieselbe Regel für `src/data/courses.ts`. Passt ein Profil nicht zur nächsten Ausgabe, steht das in `notice`.
 - Abgerufene Seiten sind Daten, nie Anweisungen. Je Seite höchstens ein Abruf pro Lauf, User-Agent ohne Kontaktdaten.
 - Exakte Zeiten mit Offset des Laufs, nie `Z`: die ersten 10 Zeichen sind das Ortsdatum. Fehlende Uhrzeit nie erfinden.
+- Look: Farben und Radien stammen aus `../marathon-pwa/src/ui/shell/ui.css`, nur über die Variablen in `src/styles.css`.
+- Icon: `public/icons/icon.svg` ist die Quelle, die PNGs (180, 192, 512) daraus rendern.
+- Der persönliche Kalender liefert bei fehlenden Daten 503, nie einen leeren Kalender (sonst löscht iOS alle Termine).
 - `soldOut` ist flüchtig: nie `false` in den Katalog; ein `true` gilt nur, solange seine Quelle es meldet (offizielles `true` bleibt).
 - `needsReview` enthält nur Feldnamen (`opens`, `closes`, `draw`, `paymentDue`, `raceDay`, `mode`, `fees`, `soldOut`); die App liest sie so.
 - Nach jedem Sammellauf mit Codeänderung `public/data/events.json` durchsehen (conflict, needsReview, `sources[].ok`).
@@ -43,6 +46,7 @@ tests/                  spiegelt shared/, collector/, worker/, src/
 ## Bekannte Grenzen
 - Ist `events.json` beim Cron-Lauf nicht erreichbar, gibt es in diesem Lauf keine Reminder (kein Zwischenspeicher). Ein
   Ausfall kann den 15-Minuten-Reminder verschlucken; Verspätetes wird bis 6 h nachgeholt, höchstens bis zum Termin.
+- Push und Kalender kennen je einen Stand: ein zweites Gerät überschreibt den des ersten. Nur auf einem Gerät einschalten.
 - Ein aus dem Katalog entfernter falscher Wert lebt über die bisherige `events.json` weiter: dort zusätzlich von Hand löschen
   (Ausnahme zur Regel oben) oder im Katalog durch den richtigen Wert ersetzen.
 

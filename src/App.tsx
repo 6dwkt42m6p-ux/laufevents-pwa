@@ -3,6 +3,7 @@ import type { EventsFile } from '../shared/types'
 import TabBar from './components/TabBar'
 import type { AppData } from './lib/appdata'
 import { isStale, loadEvents, parseRoute } from './lib/data'
+import { syncCalendar } from './lib/calendar'
 import { syncPush } from './lib/push'
 import { loadHidden, loadUser, saveHidden, saveUser } from './lib/storage'
 import AllRaces, { type Filters } from './views/AllRaces'
@@ -27,6 +28,7 @@ export default function App() {
   const [now, setNow] = useState(() => new Date())
   const [saveFailed, setSaveFailed] = useState(false)
   const [pushError, setPushError] = useState('')
+  const [calendarError, setCalendarError] = useState('')
   const openedUser = useRef(user)
   const [filters, setFilters] = useState<Filters>({ distance: '', country: '', month: '', status: '', showHidden: false })
   const route = parseRoute(hash)
@@ -38,7 +40,10 @@ export default function App() {
     }
     // Ein gescheiterter Abruf ersetzt nie den Stand, den wir schon haben.
     const load = () => loadEvents(DATA_URL).then((next) => setFile((old) => next ?? old ?? null))
-    const sync = () => syncPush().then(setPushError)
+    const sync = () => {
+      syncPush().then(setPushError)
+      syncCalendar().then(setCalendarError)
+    }
     const onVisible = () => {
       // Auch beim Verlassen: eine eben geänderte Auswahl soll noch raus.
       sync()
@@ -70,7 +75,10 @@ export default function App() {
   // Geänderte Favoriten und Status gesammelt an den Erinnerungsdienst geben.
   useEffect(() => {
     if (user === openedUser.current) return
-    const timer = setTimeout(() => syncPush().then(setPushError), 2000)
+    const timer = setTimeout(() => {
+      syncPush().then(setPushError)
+      syncCalendar().then(setCalendarError)
+    }, 2000)
     return () => clearTimeout(timer)
   }, [user])
 
@@ -102,7 +110,7 @@ export default function App() {
 
   const view = () => {
     if (route.view === 'settings') {
-      return <Settings file={file ?? null} pushError={pushError} onPushSynced={() => setPushError('')} onImport={() => { setUser(loadUser()); setHidden(loadHidden()) }} />
+      return <Settings file={file ?? null} pushError={pushError} onPushSynced={() => setPushError('')} onCalendarSynced={() => setCalendarError('')} onImport={() => { setUser(loadUser()); setHidden(loadHidden()) }} />
     }
     if (file === undefined) return <p className="muted">Lädt …</p>
     if (!data || !data.file.races.length) {
@@ -127,6 +135,9 @@ export default function App() {
         {saveFailed && <p className="warning" role="alert">⚠ Speichern auf diesem Gerät nicht möglich.</p>}
         {pushError && (
           <p className="warning" role="alert">⚠ Erinnerungen nicht aktuell. {pushError} <a href="#/einstellungen">Einstellungen</a></p>
+        )}
+        {calendarError && calendarError !== pushError && (
+          <p className="warning" role="alert">⚠ Kalender nicht aktuell. {calendarError} <a href="#/einstellungen">Einstellungen</a></p>
         )}
         {view()}
       </main>

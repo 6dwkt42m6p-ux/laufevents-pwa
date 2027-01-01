@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleRequest, type Deps, type Env } from '../../worker/src/index'
+import fixture from '../fixtures/events.json'
 import { MemoryKV, subscriber } from './helpers'
 
 const CODE = 'test-code-0123456789'
@@ -35,7 +36,7 @@ const put = (body: unknown = { subscription, user }) => call('PUT', '/state', { 
 
 describe('Zugriff', () => {
   it.each([null, 'falsch', '', `${CODE}x`])('lehnt Code %s mit 401 ab', async (code) => {
-    for (const [method, path] of [['GET', '/state'], ['PUT', '/state'], ['DELETE', '/state'], ['POST', '/test']]) {
+    for (const [method, path] of [['GET', '/state'], ['PUT', '/state'], ['DELETE', '/state'], ['POST', '/test'], ['PUT', '/calendar'], ['DELETE', '/calendar']]) {
       expect((await call(method, path, { code })).status).toBe(401)
     }
     expect(kv.writes).toEqual([])
@@ -145,5 +146,59 @@ describe('POST /test', () => {
     send.mockResolvedValueOnce(status)
     expect((await call('POST', '/test')).status).toBe(410)
     expect(kv.json('user')).toBeUndefined()
+  })
+})
+
+describe('Kalender', () => {
+  const get = (path: string) => call('GET', path, { code: null, origin: '' })
+  const enable = async () => (await (await call('PUT', '/calendar', { body: user })).json() as { path: string }).path
+  beforeEach(() => { deps.fetch = vi.fn(async () => Response.json(fixture)) })
+
+  it('liefert unter der geheimen Adresse nur markierte Läufe, ohne Push', async () => {
+    const path = await enable()
+    expect(path).toMatch(/^\/kalender\/[0-9a-f]{40}\.ics$/)
+    expect(kv.data.has('user')).toBe(false)
+    const res = await get(path)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/calendar')
+    const text = await res.text()
+    expect(text).toContain('UID:offen-2027-raceDay@laufevents')
+    expect(text).not.toContain('UID:bald-2027')
+  })
+  it('behält die Adresse und schreibt nur bei Änderung', async () => {
+    expect(await enable()).toBe(await enable())
+    expect(kv.writes).toEqual(['put calendar'])
+  })
+  it('verrät den Kopplungscode nicht und lehnt fremde Adressen ab', async () => {
+    const path = await enable()
+    expect(path).not.toContain(CODE)
+    expect((await get(`/kalender/${'0'.repeat(40)}.ics`)).status).toBe(404)
+    env.PAIRING_CODE = ''
+    expect((await get(path)).status).toBe(404)
+  })
+  it('ist nach dem Ausschalten weg, „Push aus“ lässt ihn stehen', async () => {
+    const path = await enable()
+    await call('DELETE', '/state')
+    expect((await get(path)).status).toBe(200)
+    expect((await call('DELETE', '/calendar')).status).toBe(204)
+    expect((await get(path)).status).toBe(404)
+  })
+  it('antwortet ohne Daten mit 503 statt mit leerem Kalender', async () => {
+    const path = await enable()
+    deps.fetch = vi.fn(async () => new Response('', { status: 500 }))
+    expect((await get(path)).status).toBe(503)
+    deps.fetch = vi.fn(async () => Response.json({ ...fixture, races: [], editions: [] }))
+    expect((await get(path)).status).toBe(503)
+  })
+  it('lehnt kaputte Angaben ab', async () => {
+    expect((await call('PUT', '/calendar', { body: '{' })).status).toBe(400)
+    expect((await call('PUT', '/calendar', { body: { favorites: 'x', status: {} } })).status).toBe(400)
+    expect((await call('PUT', '/calendar', { body: 'x'.repeat(21 * 1024) })).status).toBe(413)
+  })
+  it('liefert einen Einzeltermin, aber keine Schätzung und nichts Unbekanntes', async () => {
+    expect(await (await get('/termin/bald-2027/opens.ics')).text()).toContain('UID:einzeln-bald-2027-opens@laufevents')
+    for (const path of ['lang-2027/opens', 'bald-2027/fees', 'bald-2027/constructor', 'gibtsnicht/opens']) {
+      expect((await get(`/termin/${path}.ics`)).status).toBe(404)
+    }
   })
 })

@@ -1,6 +1,7 @@
-import { cron } from './cron'
+import { isEventField, singleEvent, userCalendar } from '../../shared/calendar'
+import { cron, loadFile } from './cron'
 import { sendPush, type Fetch, type PushNote, type PushSubscription, type Vapid } from './push'
-import { readRuntime, readUser, toStored, writeUser, type KV } from './store'
+import { readCalendar, readRuntime, readUser, toStored, toUser, writeCalendar, writeUser, type KV } from './store'
 
 export interface Env extends Vapid {
   STATE: KV
@@ -20,12 +21,22 @@ const digest = async (text: string) =>
   new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
 
 /** Vergleicht die Hashwerte ohne vorzeitigen Abbruch. */
-async function authorized(request: Request, code: string): Promise<boolean> {
-  const header = request.headers.get('Authorization') ?? ''
-  const [given, expected] = await Promise.all([digest(header), digest(`Bearer ${code}`)])
+async function same(a: string, b: string): Promise<boolean> {
+  const [given, expected] = await Promise.all([digest(a), digest(b)])
   let diff = 0
   for (let i = 0; i < expected.length; i++) diff |= given[i] ^ expected[i]
-  return Boolean(code) && diff === 0
+  return diff === 0
+}
+
+const authorized = async (request: Request, code: string) =>
+  await same(request.headers.get('Authorization') ?? '', `Bearer ${code}`) && Boolean(code)
+
+/** Geheimer Teil der Kalenderadresse. Aus dem Code abgeleitet, damit sie eine Neuinstallation übersteht. */
+async function calendarToken(code: string): Promise<string> {
+  const encode = (text: string) => new TextEncoder().encode(text)
+  const key = await crypto.subtle.importKey('raw', encode(code), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode('laufevents-kalender')))
+  return [...mac.subarray(0, 20)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 /** Body bis zur Grenze, sonst null. */
@@ -49,10 +60,42 @@ async function readBody(request: Request): Promise<string | null> {
 
 const empty = (status: number) => new Response(null, { status })
 
+/** JSON aus dem Body; eine Zahl ist der Fehlerstatus. */
+async function readJson(request: Request): Promise<{ body: unknown } | number> {
+  const text = await readBody(request)
+  if (text === null) return 413
+  try { return { body: JSON.parse(text) } } catch { return 400 }
+}
+
+/** Ohne Kopplungscode: Kalender-Apps schicken keine eigenen Kopfzeilen. */
+async function calendarFile(pathname: string, env: Env, deps: Deps): Promise<Response | null> {
+  const personal = /^\/kalender\/([0-9a-f]{40})\.ics$/.exec(pathname)
+  const single = /^\/termin\/([a-z0-9-]{1,100})\/([a-zA-Z]{1,20})\.ics$/.exec(pathname)
+  if (!personal && !single) return null
+  let user = null
+  if (personal) {
+    if (!env.PAIRING_CODE || !await same(personal[1], await calendarToken(env.PAIRING_CODE))) return empty(404)
+    user = await readCalendar(env.STATE)
+    if (!user) return empty(404)
+  }
+  const file = await loadFile(env.EVENTS_URL, deps.fetch)
+  // Nie ein leerer Kalender: der würde alle Termine auf dem Gerät löschen.
+  if (!file?.races.length || !file.editions.length) return empty(503)
+  const field = single?.[2] ?? ''
+  const text = user ? userCalendar(file, user, deps.now()) : isEventField(field) ? singleEvent(file, single![1], field) : null
+  return text === null ? empty(404) : new Response(text, {
+    headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'X-Robots-Tag': 'noindex' },
+  })
+}
+
 async function route(request: Request, env: Env, deps: Deps): Promise<Response> {
   const { pathname } = new URL(request.url)
   const action = `${request.method} ${pathname}`
-  if (!['GET /state', 'PUT /state', 'DELETE /state', 'POST /test'].includes(action)) return empty(404)
+  const calendar = request.method === 'GET' ? await calendarFile(pathname, env, deps) : null
+  if (calendar) return calendar
+  if (!['GET /state', 'PUT /state', 'DELETE /state', 'POST /test', 'PUT /calendar', 'DELETE /calendar'].includes(action)) {
+    return empty(404)
+  }
   if (!await authorized(request, env.PAIRING_CODE)) return empty(401)
 
   if (action === 'GET /state') {
@@ -66,13 +109,23 @@ async function route(request: Request, env: Env, deps: Deps): Promise<Response> 
     return empty(204)
   }
   if (action === 'PUT /state') {
-    const text = await readBody(request)
-    if (text === null) return empty(413)
-    let body: unknown
-    try { body = JSON.parse(text) } catch { return empty(400) }
-    const stored = toStored(body)
+    const json = await readJson(request)
+    if (typeof json === 'number') return empty(json)
+    const stored = toStored(json.body)
     if (!stored) return empty(400)
     await writeUser(env.STATE, stored)
+    return empty(204)
+  }
+  if (action === 'PUT /calendar') {
+    const json = await readJson(request)
+    if (typeof json === 'number') return empty(json)
+    const user = toUser(json.body)
+    if (!user) return empty(400)
+    await writeCalendar(env.STATE, user)
+    return Response.json({ path: `/kalender/${await calendarToken(env.PAIRING_CODE)}.ics` })
+  }
+  if (action === 'DELETE /calendar') {
+    await env.STATE.delete('calendar')
     return empty(204)
   }
   const stored = await readUser(env.STATE)
