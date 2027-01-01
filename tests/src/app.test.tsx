@@ -178,4 +178,24 @@ describe('App', () => {
     expect(host.textContent).toContain('noch nicht verfügbar')
     expect(host.querySelector('a[href^="webcal://"]')?.getAttribute('href')).toMatch(/\/data\/laufevents\.ics$/)
   })
+  it('merkt sich die Häkchen der Anmeldehilfe', async () => {
+    const body = { ...fixture, races: fixture.races.map((r) => ({ ...r, checklist: ['Konto anlegen'] })) }
+    await open('#/lauf/offen', body)
+    const box = () => host.querySelector<HTMLInputElement>('.checklist input')!
+    await act(async () => box().click())
+    act(() => root.unmount())
+    await open('#/lauf/offen', body)
+    expect(box().checked).toBe(true)
+  })
+  it('bietet nur bestätigte, künftige Termine einzeln für den Kalender an', async () => {
+    vi.stubEnv('VITE_PUSH_URL', 'https://push.example.org')
+    vi.stubEnv('VITE_VAPID_PUBLIC_KEY', 'x')
+    const links = () => [...host.querySelectorAll('a[href*="/termin/"]')].map((a) => a.getAttribute('href'))
+    await open('#/lauf/bald')
+    expect(links()).toContain('https://push.example.org/termin/bald-2027/opens.ics')
+    act(() => root.unmount())
+    await open('#/lauf/lang')
+    expect(links()).toEqual([])
+    vi.unstubAllEnvs()
+  })
 })

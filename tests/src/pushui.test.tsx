@@ -122,3 +122,31 @@ describe('Einstellungen: Push', () => {
     expect(location.hash).toBe('#/lauf/offen')
   })
 })
+
+describe('Einstellungen: Kalender', () => {
+  const link = () => host.querySelector('a[href^="webcal:"]')?.getAttribute('href')
+  it('schaltet ohne Push ein, zeigt das Abo und schaltet aus', async () => {
+    const env = stubPush({ standalone: false })
+    await open()
+    await click('Kalender einschalten')
+    expect(host.textContent).toContain('Es fehlt der Kopplungscode')
+    expect(env.calls).toEqual([])
+    await enterCode('geheim-code')
+    await click('Kalender einschalten')
+    expect(env.calls).toEqual(['PUT /calendar'])
+    expect(link()).toBe('webcal://push.example.org/kalender/abc.ics')
+    await click('Kalender ausschalten')
+    expect(env.calls).toContain('DELETE /calendar')
+    expect(link()).toBeUndefined()
+  })
+  it('gleicht beim Öffnen ab und meldet Fehler', async () => {
+    const env = stubPush()
+    localStorage.setItem('laufevents.pairing', '"geheim-code"')
+    localStorage.setItem('laufevents.calendar', '"/kalender/abc.ics"')
+    env.state.status = 500
+    location.hash = ''
+    await open()
+    expect(env.calls).toEqual(['PUT /calendar'])
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Kalender nicht aktuell')
+  })
+})

@@ -38,20 +38,28 @@ function isPushEndpoint(x: unknown): x is string {
   } catch { return false }
 }
 
+/** Favoriten und Status aus fremdem JSON, sonst null. */
+export function toUser(x: unknown): UserState | null {
+  if (!isObject(x)) return null
+  const { favorites, status } = x
+  if (!Array.isArray(favorites) || favorites.length > 200 || !favorites.every(isName)) return null
+  if (!isObject(status)) return null
+  const entries = Object.entries(status)
+  if (entries.length > 500 || !entries.every(([k, v]) => isName(k) && STATUS.includes(v as EntryStatus))) return null
+  return { favorites, status: Object.fromEntries(entries) as UserState['status'] }
+}
+
 /** Prüft den Body von PUT /state und übernimmt nur die bekannten Felder. */
 export function toStored(x: unknown): Stored | null {
   if (!isObject(x) || !isObject(x.subscription) || !isObject(x.user)) return null
   const { endpoint, expirationTime = null, keys } = x.subscription
   if (!isPushEndpoint(endpoint) || !isObject(keys) || !isKey(keys.p256dh, 65) || !isKey(keys.auth, 16)) return null
   if (expirationTime !== null && typeof expirationTime !== 'number') return null
-  const { favorites, status } = x.user
-  if (!Array.isArray(favorites) || favorites.length > 200 || !favorites.every(isName)) return null
-  if (!isObject(status)) return null
-  const entries = Object.entries(status)
-  if (entries.length > 500 || !entries.every(([k, v]) => isName(k) && STATUS.includes(v as EntryStatus))) return null
+  const user = toUser(x.user)
+  if (!user) return null
   return {
     subscription: { endpoint, expirationTime, keys: { p256dh: keys.p256dh, auth: keys.auth } },
-    user: { favorites, status: Object.fromEntries(entries) as UserState['status'] },
+    user,
   }
 }
 
@@ -62,10 +70,15 @@ function parse(text: string | null): unknown {
 export const readUser = async (kv: KV) => toStored(parse(await kv.get('user')))
 
 /** Schreibt nur bei Änderung. */
-export async function writeUser(kv: KV, stored: Stored) {
-  const next = JSON.stringify(stored)
-  if (await kv.get('user') !== next) await kv.put('user', next)
+async function write(kv: KV, key: string, value: unknown) {
+  const next = JSON.stringify(value)
+  if (await kv.get(key) !== next) await kv.put(key, next)
 }
+export const writeUser = (kv: KV, stored: Stored) => write(kv, 'user', stored)
+
+/** Stand für den persönlichen Kalender, unabhängig von Push. */
+export const readCalendar = async (kv: KV) => toUser(parse(await kv.get('calendar')))
+export const writeCalendar = (kv: KV, user: UserState) => write(kv, 'calendar', user)
 
 export const emptyRuntime = (): Runtime => ({ sent: {}, seen: { races: {} } })
 

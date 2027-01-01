@@ -2,6 +2,8 @@ name: Daten sammeln
 
 on:
   schedule:
+    # GitHub startet geplante Läufe oft Stunden zu spät; der Abendlauf liefert frische Daten bis zum Morgen.
+    - cron: '17 20 * * *'
     - cron: '17 4 * * *'
   workflow_dispatch:
 

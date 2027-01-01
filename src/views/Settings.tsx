@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
-import { CopyField, ProfileForm } from '../components/CopyField'
+import CalendarSection from '../components/CalendarSection'
+import { ProfileForm } from '../components/CopyField'
 import PushSection from '../components/PushSection'
 import type { EventsFile } from '../../shared/types'
 import { formatWhen } from '../lib/format'
@@ -59,11 +60,10 @@ function Backup({ onImport }: { onImport: () => void }) {
   )
 }
 
-interface Props { file: EventsFile | null; pushError: string; onPushSynced: () => void; onImport: () => void }
+interface Props { file: EventsFile | null; pushError: string; onPushSynced: () => void; onCalendarSynced: () => void; onImport: () => void }
 
-export default function Settings({ file, pushError, onPushSynced, onImport }: Props) {
+export default function Settings({ file, pushError, onPushSynced, onCalendarSynced, onImport }: Props) {
   const [version, setVersion] = useState(0)
-  const calendar = new URL(`${import.meta.env.BASE_URL}data/laufevents.ics`, location.origin).href
   const failed = file?.sources.filter((s) => !s.ok) ?? []
   const problems = [
     ['Nicht erreichbar', failed.filter((s) => !s.reachable)],
@@ -73,12 +73,7 @@ export default function Settings({ file, pushError, onPushSynced, onImport }: Pr
     <>
       <h1>Einstellungen</h1>
       <PushSection syncError={pushError} onSynced={onPushSynced} />
-      <section className="card">
-        <h2>Kalender-Abo</h2>
-        <p className="muted">Alle Termine in deinem Kalender. Das iPhone zeigt bei Abos nicht immer Erinnerungen an.</p>
-        <a className="button primary" href={calendar.replace(/^https?:/, 'webcal:')}>Im Kalender abonnieren</a>
-        <CopyField label="Adresse" value={calendar} />
-      </section>
+      <CalendarSection onSynced={onCalendarSynced} />
       <section className="card">
         <h2>Meine Anmeldedaten</h2>
         <p className="muted">Bleiben nur auf diesem Gerät.</p>

@@ -1,6 +1,6 @@
 # laufevents-push
 
-Cloudflare Worker: speichert das Push-Abo und sendet Erinnerungen (Cron alle 5 Minuten).
+Cloudflare Worker: speichert das Push-Abo, sendet Erinnerungen (Cron alle 5 Minuten) und liefert den persönlichen Kalender.
 Abhängigkeiten kommen aus dem Wurzelordner (`npm ci` dort).
 
 ## Einrichtung
@@ -23,7 +23,12 @@ Danach in der installierten App unter Einstellungen den Kopplungscode einfügen.
 ## Schnittstelle
 
 Alle Aufrufe mit `Authorization: Bearer <Kopplungscode>`:
-`GET|PUT|DELETE /state`, `POST /test`. KV: `user` (HTTP), `runtime` (Cron).
+`GET|PUT|DELETE /state`, `POST /test`, `PUT|DELETE /calendar`. KV: `user`, `calendar` (HTTP), `runtime` (Cron).
+
+Ohne Kopplungscode, weil Kalender-Apps keinen mitschicken:
+- `GET /kalender/<Token>.ics`: Termine der markierten Läufe. Das Token ist aus dem Kopplungscode abgeleitet (HMAC); ein neuer
+  Code macht die alte Adresse ungültig. `DELETE /calendar` schaltet sie ab.
+- `GET /termin/<Ausgabe>/<Feld>.ics`: ein bestätigter Termin, nur öffentliche Daten.
 
 `user` schreibt und löscht nur HTTP. Meldet der Push-Dienst dem Cron 404/410, steht die Adresse in `runtime.goneEndpoint`
 und gilt als nicht gekoppelt, bis die App ein neues Abo überträgt. Es gibt einen Platz: ein zweites Gerät überschreibt das erste.

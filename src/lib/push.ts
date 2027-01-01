@@ -2,11 +2,11 @@ import { loadPairing, loadPushState, loadUser, savePushState } from './storage'
 
 const UNREACHABLE = 'Der Erinnerungsdienst ist nicht erreichbar.'
 const OFFLINE = `${UNREACHABLE} Beim nächsten Öffnen wird es erneut versucht.`
-const RETRY = `${UNREACHABLE} Bitte noch einmal tippen.`
+export const RETRY = `${UNREACHABLE} Bitte noch einmal tippen.`
 export const BAD_CODE = 'Der Kopplungscode enthält ungültige Zeichen. Füge ihn neu ein.'
 const DENIED = 'Mitteilungen sind nicht erlaubt. Erlaube sie in den iPhone-Einstellungen unter Mitteilungen.'
 export const EXPIRED = 'Die Kopplung ist erloschen. Bitte Push erneut einschalten.'
-const NO_CODE = 'Es fehlt der Kopplungscode.'
+export const NO_CODE = 'Es fehlt der Kopplungscode.'
 
 export function pushConfig(): { url: string; key: string } | null {
   const url = import.meta.env.VITE_PUSH_URL as string | undefined
@@ -29,7 +29,7 @@ export const isPairingCode = (code: string) => /^[A-Za-z0-9_-]+$/.test(code)
 // Nacheinander, damit nie ein verspätetes PUT hinter einem DELETE ankommt.
 let chain: Promise<unknown> = Promise.resolve()
 /** offline: Text bei Netzfehlern; local: Text, wenn es am Gerät scheitert. */
-function serial(
+export function serial(
   task: () => Promise<string>, offline = OFFLINE,
   local = 'Die Erinnerungen ließen sich auf diesem Gerät nicht abgleichen.',
 ): Promise<string> {
@@ -38,7 +38,7 @@ function serial(
   return result
 }
 
-async function call(method: string, path: string, body?: unknown) {
+export async function call(method: string, path: string, body?: unknown) {
   const headers: Record<string, string> = { Authorization: `Bearer ${loadPairing()}` }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const url = `${pushConfig()!.url}${path}`
@@ -54,7 +54,7 @@ async function call(method: string, path: string, body?: unknown) {
   }
 }
 
-function failure(status: number) {
+export function failure(status: number) {
   if (status === 401) return 'Der Kopplungscode wird nicht angenommen. Füge ihn in den Einstellungen neu ein.'
   if (status === 409 || status === 410) return EXPIRED
   if (status === 502) return 'Die Mitteilung wurde nicht zugestellt. Versuche es später noch einmal.'

@@ -2,6 +2,7 @@ import { nextMoment, phase } from '../../shared/status'
 import { isDateOnly } from '../../shared/time'
 import type { Alternative, Edition, Fact, Race, WhenField } from '../../shared/types'
 import { ProfileCopyList } from '../components/CopyField'
+import Checklist from '../components/Checklist'
 import CourseCard from '../components/CourseCard'
 import DateBlock from '../components/DateBlock'
 import ExternalLink from '../components/ExternalLink'
@@ -9,6 +10,7 @@ import PhaseChip from '../components/PhaseChip'
 import Silhouette from '../components/Silhouette'
 import StarButton from '../components/StarButton'
 import type { AppData } from '../lib/appdata'
+import { singleEventUrl } from '../lib/calendar'
 import { listEditions, raceConflicts } from '../lib/data'
 import {
   FIELD_LABEL, MODE_LABEL, conflictText, countdown, countryName, distanceLabel, formatAmount, formatDay, formatWhen, isExpired,
@@ -58,8 +60,11 @@ function EditionCard({ race, edition, data }: { race: Race; edition: Edition; da
               <dt>{FIELD_LABEL[field]}</dt>
               <dd>
                 {next?.field === field && <strong>{fact.level === 'estimated' && 'ca. '}{countdown(next.when, now)}</strong>}
-                <span>{formatWhen(fact.value, fact.level)}</span>
-                <Provenance fact={fact} review={review(field)} />
+                <span>{formatWhen(fact.value, fact.level)}</span>{' '}
+                <Provenance fact={fact} review={review(field)} />{' '}
+                <ExternalLink url={singleEventUrl(edition, race, field, now)} className="provenance">
+                  In Kalender<span className="sr-only">: {FIELD_LABEL[field]} {edition.year}</span>
+                </ExternalLink>
               </dd>
             </div>
           )
@@ -139,11 +144,7 @@ export default function RaceDetail({ raceId, data, back }: { raceId: string; dat
         <h2>Anmeldehilfe</h2>
         <ExternalLink url={race.url} className="button primary">Zur Seite des Veranstalters ↗</ExternalLink>
         {race.checklist.length > 0 && (
-          <ul className="checklist">
-            {race.checklist.map((item) => (
-              <li key={item}><label className="check"><input type="checkbox" />{item}</label></li>
-            ))}
-          </ul>
+          <Checklist key={current?.id ?? race.id} id={current?.id ?? race.id} items={race.checklist} />
         )}
         <ProfileCopyList />
       </section>

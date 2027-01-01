@@ -36,6 +36,10 @@ export function stubPush({ standalone = true, permission = 'granted' as Notifica
     const method = init?.method ?? 'GET'
     calls.push(`${method} ${new URL(url).pathname}`)
     if (state.status === 401) return new Response(null, { status: 401 })
+    if (url.endsWith('/calendar')) {
+      if (state.status >= 400) return new Response(null, { status: state.status })
+      return method === 'PUT' ? Response.json({ path: '/kalender/abc.ics' }) : new Response(null, { status: 204 })
+    }
     if (method === 'GET') return Response.json({ paired: state.paired })
     if (method === 'PUT') state.paired = true
     if (method === 'DELETE') state.paired = false
